@@ -12,25 +12,47 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = AlbionRedLight,
+    onPrimary = DarkBackground,
+
+    secondary = AlbionRed,
+    onSecondary = LightText,
+
+    tertiary = AlbionRedDark,
+    onTertiary = DarkText,
+
+    background = DarkBackground,
+    onBackground = DarkText,
+
+    surface = DarkSurface,
+    onSurface = DarkText,
+
+    surfaceVariant = DarkSurfaceVariant,
+    onSurfaceVariant = DarkTextSecondary,
+
+    error = AlbionError
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = AlbionRedDark,
+    onPrimary = LightSurface,
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    secondary = AlbionRed,
+    onSecondary = LightSurface,
+
+    tertiary = AlbionBurgundy,
+    onTertiary = LightSurface,
+
+    background = LightBackground,
+    onBackground = LightText,
+
+    surface = LightSurface,
+    onSurface = LightText,
+
+    surfaceVariant = LightSurfaceVariant,
+    onSurfaceVariant = LightTextSecondary,
+
+    error = AlbionError
 )
 
 @Composable
