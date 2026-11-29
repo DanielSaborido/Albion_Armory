@@ -44,6 +44,18 @@ enum class ArmorPieceSlot {
     BOOTS
 }
 
+fun ArmorData.getEquipmentSlot(): ArmorPieceSlot? {
+    return when (subcategory?.name) {
+        "Cowl", "Hoods", "Helmets", "Cap" ->
+            ArmorPieceSlot.HELMET
+        "Robes", "Jackets", "Armors", "Garb" ->
+            ArmorPieceSlot.CHEST
+        "Sandals", "Shoes", "Boots", "Workboots" ->
+            ArmorPieceSlot.BOOTS
+        else -> null
+    }
+}
+
 @Composable
 fun ArmorSelectionContent(
     state: NewBuildUiState,
@@ -416,17 +428,5 @@ private fun ArmorItem(
                 tint = MaterialTheme.colorScheme.primary
             )
         }
-    }
-}
-
-fun ArmorData.getEquipmentSlot(): ArmorPieceSlot? {
-    return when (subcategory?.name) {
-        "Cowl", "Hoods", "Helmets", "Cap" ->
-            ArmorPieceSlot.HELMET
-        "Robes", "Jackets", "Armors", "Garb" ->
-            ArmorPieceSlot.CHEST
-        "Sandals", "Shoes", "Boots", "Workboots" ->
-            ArmorPieceSlot.BOOTS
-        else -> null
     }
 }

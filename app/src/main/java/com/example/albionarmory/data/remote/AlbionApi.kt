@@ -36,4 +36,22 @@ interface AlbionApi {
     suspend fun getArmorSpells(
         @Path("armor_id") armorId: Int
     ): ApiResponse<List<SpellGroupData>>
+
+    // Accessories
+    @GET("accessories")
+    suspend fun getAccessories(
+        @Query("category_id") categoryId: Int? = null,
+        @Query("subcategory_id") subcategoryId: Int? = null,
+        @Query("tier") tier: Int? = null
+    ): ApiResponse<List<AccessoryData>>
+
+    @GET("spells/accessory/{accessory_id}")
+    suspend fun getAccessorySpells(
+        @Path("accessory_id") accessoryId: Int
+    ): ApiResponse<List<SpellGroupData>>
+
+    @GET("accessory-stats/accessory/{accessory_id}")
+    suspend fun getAccessoryStats(
+        @Path("accessory_id") accessoryId: Int
+    ): ApiResponse<List<AccessoryStatsData>>
 }

@@ -1,5 +1,7 @@
 package com.example.albionarmory.data.repository
 
+import com.example.albionarmory.data.remote.AccessoryData
+import com.example.albionarmory.data.remote.AccessoryStatsData
 import com.example.albionarmory.data.remote.AlbionApi
 import com.example.albionarmory.data.remote.CategoryData
 import com.example.albionarmory.data.remote.WeaponData
@@ -67,5 +69,39 @@ class AlbionRepository(
         armorId: Int
     ): List<SpellGroupData> {
         return api.getArmorSpells(armorId).data
+    }
+
+    //ACCESORIES
+    suspend fun getAccessoryCategories(): List<CategoryData> {
+        return api.getCategories("accessory").data
+    }
+    suspend fun getAccessories(
+        categoryId: Int? = null,
+        subcategoryId: Int? = null,
+        tier: Int? = null
+    ): List<AccessoryData> {
+        return api.getAccessories(
+            categoryId = categoryId,
+            subcategoryId = subcategoryId,
+            tier = tier
+        ).data
+    }
+    suspend fun getT4Accessories(
+        subcategoryId: Int
+    ): List<AccessoryData> {
+        return getAccessories(
+            subcategoryId = subcategoryId,
+            tier = 4
+        )
+    }
+    suspend fun getAccessorySpells(
+        accessoryId: Int
+    ): List<SpellGroupData> {
+        return api.getAccessorySpells(accessoryId).data
+    }
+    suspend fun getAccessoryStats(
+        accessoryId: Int
+    ): List<AccessoryStatsData> {
+        return api.getAccessoryStats(accessoryId).data
     }
 }

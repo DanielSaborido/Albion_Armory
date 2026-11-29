@@ -3,6 +3,8 @@ package com.example.albionarmory.ui.screens
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.albionarmory.data.remote.AccessoryData
+import com.example.albionarmory.data.remote.AccessoryStatsData
 import com.example.albionarmory.data.remote.CategoryData
 import com.example.albionarmory.data.remote.SubcategoryData
 import com.example.albionarmory.data.remote.WeaponData
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 data class NewBuildUiState(
     // CATEGORIES
@@ -25,6 +28,10 @@ data class NewBuildUiState(
     val armorCategories: List<CategoryData> = emptyList(),
     val isLoadingArmorCategories: Boolean = false,
     val armorCategoriesError: String? = null,
+
+    val accessoryCategories: List<CategoryData> = emptyList(),
+    val isLoadingAccessoryCategories: Boolean = false,
+    val accessoryCategoriesError: String? = null,
 
     // WEAPON
     val selectedCategoryId: Int? = null,
@@ -56,7 +63,29 @@ data class NewBuildUiState(
 
     val armorSpellGroups: List<SpellGroupData> = emptyList(),
     val isLoadingArmorSpells: Boolean = false,
-    val armorSpellsError: String? = null
+    val armorSpellsError: String? = null,
+
+    // ACCESSORY
+    val selectedAccessoryCategoryId: Int? = null,
+    val selectedAccessorySubcategoryId: Int? = null,
+
+    val accessories: List<AccessoryData> = emptyList(),
+    val isLoadingAccessories: Boolean = false,
+    val accessoriesError: String? = null,
+
+    val selectedCape: AccessoryData? = null,
+    val selectedBag: AccessoryData? = null,
+    val selectedMount: AccessoryData? = null,
+
+    val selectedAccessoryId: Int? = null,
+
+    val accessorySpellGroups: List<SpellGroupData> = emptyList(),
+    val isLoadingAccessorySpells: Boolean = false,
+    val accessorySpellsError: String? = null,
+
+    val accessoryStats: List<AccessoryStatsData> = emptyList(),
+    val isLoadingAccessoryStats: Boolean = false,
+    val accessoryStatsError: String? = null
 )
 
 
@@ -70,6 +99,10 @@ class NewBuildViewModel(
     private var weaponSpellJob: Job? = null
     private var armorRequestJob: Job? = null
     private var armorSpellJob: Job? = null
+    private var accessoryRequestJob: Job? = null
+    private var accessorySpellsJob: Job? = null
+    private var accessoryStatsJob: Job? = null
+    private var accessoryCategoriesJob: Job? = null
 
     init {
         loadCategories()
@@ -355,6 +388,222 @@ class NewBuildViewModel(
                             isLoadingArmorSpells = false,
                             armorSpellsError = e.message?: "Could not load armor abilities"
                         )
+                    }
+                }
+            }
+        }
+    }
+
+    // ACCESSORY
+    fun loadAccessoryCategories() {
+        val currentState = _uiState.value
+        if (
+            currentState.accessoryCategories.isNotEmpty() ||
+            currentState.isLoadingAccessoryCategories
+        ) {
+            return
+        }
+        accessoryCategoriesJob?.cancel()
+        _uiState.update {
+            it.copy(
+                isLoadingAccessoryCategories = true,
+                accessoryCategoriesError = null
+            )
+        }
+        accessoryCategoriesJob = viewModelScope.launch {
+            try {
+                val categories = repository.getAccessoryCategories()
+                _uiState.update {
+                    it.copy(
+                        accessoryCategories = categories,
+                        isLoadingAccessoryCategories = false,
+                        accessoryCategoriesError = null
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoadingAccessoryCategories = false,
+                        accessoryCategoriesError = e.message?: "Could not load accessory categories"
+                    )
+                }
+            }
+        }
+    }
+
+    fun retryAccessoryCategories() {
+        accessoryCategoriesJob?.cancel()
+        _uiState.update {
+            it.copy(
+                isLoadingAccessoryCategories = true,
+                accessoryCategoriesError = null
+            )
+        }
+        accessoryCategoriesJob = viewModelScope.launch {
+            try {
+                val categories = repository.getAccessoryCategories()
+                _uiState.update {
+                    it.copy(
+                        accessoryCategories = categories,
+                        isLoadingAccessoryCategories = false,
+                        accessoryCategoriesError = null
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoadingAccessoryCategories = false,
+                        accessoryCategoriesError = e.message?: "Could not load accessory categories"
+                    )
+                }
+            }
+        }
+    }
+
+    fun selectAccessoryFamily(
+        category: CategoryData,
+        subcategory: SubcategoryData
+    ) {
+        accessoryRequestJob?.cancel()
+        val isMount = category.name.equals("Mount", ignoreCase = true)
+        _uiState.update {
+            it.copy(
+                selectedAccessoryCategoryId = category.id,
+                selectedAccessorySubcategoryId = subcategory.id,
+                accessories = emptyList(),
+                isLoadingAccessories = true,
+                accessoriesError = null,
+                selectedAccessoryId = null,
+                accessorySpellGroups = emptyList(),
+                isLoadingAccessorySpells = false,
+                accessorySpellsError = null,
+                accessoryStats = emptyList(),
+                isLoadingAccessoryStats = false,
+                accessoryStatsError = null
+            )
+        }
+        accessoryRequestJob = viewModelScope.launch {
+            try {
+                val accessories = repository.getAccessories(
+                    subcategoryId = subcategory.id,
+                    tier = if (isMount) null else 4
+                )
+                if (
+                    _uiState.value.selectedAccessoryCategoryId == category.id &&
+                    _uiState.value.selectedAccessorySubcategoryId == subcategory.id
+                ) {
+                    _uiState.update {
+                        it.copy(
+                            accessories = accessories,
+                            isLoadingAccessories = false,
+                            accessoriesError = null
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                if (
+                    _uiState.value.selectedAccessoryCategoryId == category.id &&
+                    _uiState.value.selectedAccessorySubcategoryId == subcategory.id
+                ) {
+                    _uiState.update {
+                        it.copy(
+                            isLoadingAccessories = false,
+                            accessoriesError = e.message?: "Could not load accessories"
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun selectAccessory(accessory: AccessoryData) {
+        val slot = accessory.getAccessorySlot() ?: return
+        accessorySpellsJob?.cancel()
+        accessoryStatsJob?.cancel()
+        _uiState.update { currentState ->
+            val updatedState = when (slot) {
+                AccessoryPieceSlot.CAPE -> currentState.copy(
+                    selectedCape = accessory
+                )
+                AccessoryPieceSlot.BAG -> currentState.copy(
+                    selectedBag = accessory
+                )
+                AccessoryPieceSlot.MOUNT -> currentState.copy(
+                    selectedMount = accessory
+                )
+            }
+            updatedState.copy(
+                selectedAccessoryId = accessory.id,
+
+                accessorySpellGroups = emptyList(),
+                isLoadingAccessorySpells =
+                    slot == AccessoryPieceSlot.CAPE ||
+                            slot == AccessoryPieceSlot.BAG,
+                accessorySpellsError = null,
+                accessoryStats = emptyList(),
+                isLoadingAccessoryStats =
+                    slot == AccessoryPieceSlot.MOUNT,
+                accessoryStatsError = null
+            )
+        }
+        when (slot) {
+            AccessoryPieceSlot.CAPE,
+            AccessoryPieceSlot.BAG -> {
+                accessorySpellsJob = viewModelScope.launch {
+                    try {
+                        val spells =
+                            repository.getAccessorySpells(accessory.id)
+
+                        if (_uiState.value.selectedAccessoryId == accessory.id) {
+                            _uiState.update {
+                                it.copy(
+                                    accessorySpellGroups = spells,
+                                    isLoadingAccessorySpells = false,
+                                    accessorySpellsError = null
+                                )
+                            }
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        if (_uiState.value.selectedAccessoryId == accessory.id) {
+                            _uiState.update {
+                                it.copy(
+                                    isLoadingAccessorySpells = false,
+                                    accessorySpellsError =
+                                        e.message ?: "Could not load accessory spells"
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            AccessoryPieceSlot.MOUNT -> {
+                accessoryStatsJob = viewModelScope.launch {
+                    try {
+                        val stats =
+                            repository.getAccessoryStats(accessory.id)
+                        if (_uiState.value.selectedAccessoryId == accessory.id) {
+                            _uiState.update {
+                                it.copy(
+                                    accessoryStats = stats,
+                                    isLoadingAccessoryStats = false,
+                                    accessoryStatsError = null
+                                )
+                            }
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        if (_uiState.value.selectedAccessoryId == accessory.id) {
+                            _uiState.update {
+                                it.copy(
+                                    isLoadingAccessoryStats = false,
+                                    accessoryStatsError =
+                                        e.message ?: "Could not load mount stats"
+                                )
+                            }
+                        }
                     }
                 }
             }

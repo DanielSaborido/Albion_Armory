@@ -30,9 +30,7 @@ import com.example.albionarmory.data.remote.WeaponData
 enum class BuildStep {
     WEAPON,
     ARMOR,
-    CAPE_AND_BAG,
-    CONSUMABLES,
-    MOUNT
+    ACCESSORY
 }
 
 @Composable
@@ -79,9 +77,7 @@ fun NewBuildScreen(
                     when (currentStep) {
                         BuildStep.WEAPON -> onBack()
                         BuildStep.ARMOR -> currentStep = BuildStep.WEAPON
-                        BuildStep.CAPE_AND_BAG -> TODO()
-                        BuildStep.CONSUMABLES -> TODO()
-                        BuildStep.MOUNT -> TODO()
+                        BuildStep.ACCESSORY -> currentStep = BuildStep.ARMOR
                     }
                 }
             ) {
@@ -94,9 +90,7 @@ fun NewBuildScreen(
                 text = when (currentStep) {
                     BuildStep.WEAPON -> "Select your weapon"
                     BuildStep.ARMOR -> "Select your armor"
-                    BuildStep.CAPE_AND_BAG -> TODO()
-                    BuildStep.CONSUMABLES -> TODO()
-                    BuildStep.MOUNT -> TODO()
+                    BuildStep.ACCESSORY -> "Select your accessories"
                 },
                 style = MaterialTheme.typography.headlineSmall
             )
@@ -111,12 +105,15 @@ fun NewBuildScreen(
                         BuildStep.ARMOR -> {
                             if (state.selectedHelmet != null && state.selectedChest != null &&
                                 state.selectedBoots != null) {
-                                currentStep = BuildStep.CAPE_AND_BAG
+                                currentStep = BuildStep.ACCESSORY
                             }
                         }
-                        BuildStep.CAPE_AND_BAG -> TODO()
-                        BuildStep.CONSUMABLES -> TODO()
-                        BuildStep.MOUNT -> TODO()
+                        BuildStep.ACCESSORY -> {
+                            if (state.selectedCape != null && state.selectedBag != null &&
+                                state.selectedMount != null) {
+
+                            }
+                        }
                     }
                 },
                 enabled = when (currentStep) {
@@ -124,9 +121,9 @@ fun NewBuildScreen(
                     BuildStep.ARMOR -> state.selectedHelmet != null &&
                                        state.selectedChest != null &&
                                        state.selectedBoots != null
-                    BuildStep.CAPE_AND_BAG -> TODO()
-                    BuildStep.CONSUMABLES -> TODO()
-                    BuildStep.MOUNT -> TODO()
+                    BuildStep.ACCESSORY -> state.selectedCape != null &&
+                                           state.selectedBag != null &&
+                                           state.selectedMount != null
                 }
             ) {
                 Icon(
@@ -148,14 +145,11 @@ fun NewBuildScreen(
                     viewModel = viewModel
                 )
             }
-            BuildStep.CAPE_AND_BAG -> {
-                Text("Select your cape and bag")
-            }
-            BuildStep.CONSUMABLES -> {
-                Text("Select your consumables")
-            }
-            BuildStep.MOUNT -> {
-                Text("Select your mount")
+            BuildStep.ACCESSORY -> {
+                AccessorySelectionContent(
+                    state = state,
+                    viewModel = viewModel
+                )
             }
         }
     }
