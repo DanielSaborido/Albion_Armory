@@ -35,7 +35,8 @@ enum class BuildStep {
 
 @Composable
 fun NewBuildRoute(
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onReviewBuild: () -> Unit
 ) {
     val factory = remember {
         NewBuildViewModel.Factory(
@@ -47,14 +48,16 @@ fun NewBuildRoute(
     )
     NewBuildScreen(
         viewModel = viewModel,
-        onBack = onBack
+        onBack = onBack,
+        onReviewBuild = onReviewBuild
     )
 }
 
 @Composable
 fun NewBuildScreen(
     viewModel: NewBuildViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onReviewBuild: () -> Unit
 ) {
     var currentStep by rememberSaveable { mutableStateOf(BuildStep.WEAPON) }
     val state by viewModel.uiState.collectAsState()
@@ -111,7 +114,7 @@ fun NewBuildScreen(
                         BuildStep.ACCESSORY -> {
                             if (state.selectedCape != null && state.selectedBag != null &&
                                 state.selectedMount != null) {
-
+                                onReviewBuild()
                             }
                         }
                     }
