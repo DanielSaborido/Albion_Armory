@@ -61,6 +61,18 @@ data class NewBuildUiState(
     val selectedChest: ArmorData? = null,
     val selectedBoots: ArmorData? = null,
 
+    val helmetSpellGroups: List<SpellGroupData> = emptyList(),
+    val isLoadingHelmetSpells: Boolean = false,
+    val helmetSpellsError: String? = null,
+
+    val chestSpellGroups: List<SpellGroupData> = emptyList(),
+    val isLoadingChestSpells: Boolean = false,
+    val chestSpellsError: String? = null,
+
+    val bootsSpellGroups: List<SpellGroupData> = emptyList(),
+    val isLoadingBootsSpells: Boolean = false,
+    val bootsSpellsError: String? = null,
+
     val armorSpellGroups: List<SpellGroupData> = emptyList(),
     val isLoadingArmorSpells: Boolean = false,
     val armorSpellsError: String? = null,
@@ -76,6 +88,14 @@ data class NewBuildUiState(
     val selectedCape: AccessoryData? = null,
     val selectedBag: AccessoryData? = null,
     val selectedMount: AccessoryData? = null,
+
+    val capeSpellGroups: List<SpellGroupData> = emptyList(),
+    val isLoadingCapeSpells: Boolean = false,
+    val capeSpellsError: String? = null,
+
+    val bagSpellGroups: List<SpellGroupData> = emptyList(),
+    val isLoadingBagSpells: Boolean = false,
+    val bagSpellsError: String? = null,
 
     val selectedAccessoryId: Int? = null,
 
@@ -99,10 +119,14 @@ class NewBuildViewModel(
     private var weaponSpellJob: Job? = null
     private var armorRequestJob: Job? = null
     private var armorSpellJob: Job? = null
+    private var helmetSpellJob: Job? = null
+    private var chestSpellJob: Job? = null
+    private var bootsSpellJob: Job? = null
     private var accessoryRequestJob: Job? = null
-    private var accessorySpellsJob: Job? = null
     private var accessoryStatsJob: Job? = null
     private var accessoryCategoriesJob: Job? = null
+    private var capeSpellJob: Job? = null
+    private var bagSpellJob: Job? = null
 
     init {
         loadCategories()
@@ -333,64 +357,135 @@ class NewBuildViewModel(
     }
 
     fun selectArmor(armor: ArmorData) {
-        val equipmentSlot = armor.getEquipmentSlot()
-        if (equipmentSlot == null) return
-        armorSpellJob?.cancel()
+        val slot = armor.getEquipmentSlot() ?: return
+        when (slot) {
+            ArmorPieceSlot.HELMET -> helmetSpellJob?.cancel()
+            ArmorPieceSlot.CHEST -> chestSpellJob?.cancel()
+            ArmorPieceSlot.BOOTS -> bootsSpellJob?.cancel()
+        }
+        _uiState.update { current ->
+            val updated = when (slot) {
+                ArmorPieceSlot.HELMET -> current.copy(
+                    selectedHelmet = armor,
+                    helmetSpellGroups = emptyList(),
+                    isLoadingHelmetSpells = true,
+                    helmetSpellsError = null
+                )
+                ArmorPieceSlot.CHEST -> current.copy(
+                    selectedChest = armor,
+                    chestSpellGroups = emptyList(),
+                    isLoadingChestSpells = true,
+                    chestSpellsError = null
+                )
+                ArmorPieceSlot.BOOTS -> current.copy(
+                    selectedBoots = armor,
+                    bootsSpellGroups = emptyList(),
+                    isLoadingBootsSpells = true,
+                    bootsSpellsError = null
+                )
+            }
+            updated.copy(
+                selectedArmorId = armor.id,
+                armorSpellGroups = emptyList(),
+                isLoadingArmorSpells = true,
+                armorSpellsError = null
+            )
+        }
+        val requestJob = viewModelScope.launch {
+            try {
+                val spells = repository.getArmorSpells(armor.id)
+                _uiState.update { current ->
+                    when (slot) {
+                        ArmorPieceSlot.HELMET -> {
+                            if (current.selectedHelmet?.id != armor.id) {
+                                current
+                            } else {
+                                current.copy(
+                                    helmetSpellGroups = spells,
+                                    isLoadingHelmetSpells = false,
+                                    helmetSpellsError = null
+                                )
+                            }
+                        }
+                        ArmorPieceSlot.CHEST -> {
+                            if (current.selectedChest?.id != armor.id) {
+                                current
+                            } else {
+                                current.copy(
+                                    chestSpellGroups = spells,
+                                    isLoadingChestSpells = false,
+                                    chestSpellsError = null
+                                )
+                            }
+                        }
+                        ArmorPieceSlot.BOOTS -> {
+                            if (current.selectedBoots?.id != armor.id) {
+                                current
+                            } else {
+                                current.copy(
+                                    bootsSpellGroups = spells,
+                                    isLoadingBootsSpells = false,
+                                    bootsSpellsError = null
+                                )
+                            }
+                        }
+                    }.let { updated ->
+                        if (updated.selectedArmorId == armor.id) {
+                            updated.copy(
+                                armorSpellGroups = spells,
+                                isLoadingArmorSpells = false,
+                                armorSpellsError = null
+                            )
+                        } else {
+                            updated
+                        }
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { current ->
+                    when (slot) {
+                        ArmorPieceSlot.HELMET -> {
+                            if (current.selectedHelmet?.id != armor.id) current
+                            else current.copy(
+                                isLoadingHelmetSpells = false,
+                                helmetSpellsError = e.message?: "Could not load helmet abilities"
+                            )
+                        }
 
-        _uiState.update { currentState ->
-            when (equipmentSlot) {
-                ArmorPieceSlot.HELMET -> {
-                    currentState.copy(
-                        selectedHelmet = armor,
-                        selectedArmorId = armor.id,
-                        armorSpellGroups = emptyList(),
-                        isLoadingArmorSpells = true,
-                        armorSpellsError = null
-                    )
-                }
-                ArmorPieceSlot.CHEST -> {
-                    currentState.copy(
-                        selectedChest = armor,
-                        selectedArmorId = armor.id,
-                        armorSpellGroups = emptyList(),
-                        isLoadingArmorSpells = true,
-                        armorSpellsError = null
-                    )
-                }
-                ArmorPieceSlot.BOOTS -> {
-                    currentState.copy(
-                        selectedBoots = armor,
-                        selectedArmorId = armor.id,
-                        armorSpellGroups = emptyList(),
-                        isLoadingArmorSpells = true,
-                        armorSpellsError = null
-                    )
+                        ArmorPieceSlot.CHEST -> {
+                            if (current.selectedChest?.id != armor.id) current
+                            else current.copy(
+                                isLoadingChestSpells = false,
+                                chestSpellsError = e.message?: "Could not load chest abilities"
+                            )
+                        }
+
+                        ArmorPieceSlot.BOOTS -> {
+                            if (current.selectedBoots?.id != armor.id) current
+                            else current.copy(
+                                isLoadingBootsSpells = false,
+                                bootsSpellsError = e.message?: "Could not load boots abilities"
+                            )
+                        }
+                    }.let { updated ->
+                        if (updated.selectedArmorId == armor.id) {
+                            updated.copy(
+                                isLoadingArmorSpells = false,
+                                armorSpellsError = e.message?: "Could not load armor abilities"
+                            )
+                        } else {
+                            updated
+                        }
+                    }
                 }
             }
         }
-
-        armorSpellJob = viewModelScope.launch {
-            try {
-                val spells = repository.getArmorSpells(armor.id)
-                if (_uiState.value.selectedArmorId == armor.id) {
-                    _uiState.update {
-                        it.copy(
-                            armorSpellGroups = spells,
-                            isLoadingArmorSpells = false,
-                            armorSpellsError = null
-                        )
-                    }
-                }
-            } catch (e: Exception) {
-                if (_uiState.value.selectedArmorId == armor.id) {
-                    _uiState.update {
-                        it.copy(
-                            isLoadingArmorSpells = false,
-                            armorSpellsError = e.message?: "Could not load armor abilities"
-                        )
-                    }
-                }
-            }
+        when (slot) {
+            ArmorPieceSlot.HELMET -> helmetSpellJob = requestJob
+            ArmorPieceSlot.CHEST -> chestSpellJob = requestJob
+            ArmorPieceSlot.BOOTS -> bootsSpellJob = requestJob
         }
     }
 
@@ -518,72 +613,129 @@ class NewBuildViewModel(
 
     fun selectAccessory(accessory: AccessoryData) {
         val slot = accessory.getAccessorySlot() ?: return
-        accessorySpellsJob?.cancel()
-        accessoryStatsJob?.cancel()
-        _uiState.update { currentState ->
-            val updatedState = when (slot) {
-                AccessoryPieceSlot.CAPE -> currentState.copy(
-                    selectedCape = accessory
+        when (slot) {
+            AccessoryPieceSlot.CAPE -> capeSpellJob?.cancel()
+            AccessoryPieceSlot.BAG -> bagSpellJob?.cancel()
+            AccessoryPieceSlot.MOUNT -> accessoryStatsJob?.cancel()
+        }
+        _uiState.update { current ->
+            when (slot) {
+                AccessoryPieceSlot.CAPE -> current.copy(
+                    selectedCape = accessory,
+                    selectedAccessoryId = accessory.id,
+                    capeSpellGroups = emptyList(),
+                    isLoadingCapeSpells = true,
+                    capeSpellsError = null,
+                    accessorySpellGroups = emptyList(),
+                    isLoadingAccessorySpells = true,
+                    accessorySpellsError = null
                 )
-                AccessoryPieceSlot.BAG -> currentState.copy(
-                    selectedBag = accessory
+                AccessoryPieceSlot.BAG -> current.copy(
+                    selectedBag = accessory,
+                    selectedAccessoryId = accessory.id,
+                    bagSpellGroups = emptyList(),
+                    isLoadingBagSpells = true,
+                    bagSpellsError = null,
+                    accessorySpellGroups = emptyList(),
+                    isLoadingAccessorySpells = true,
+                    accessorySpellsError = null
                 )
-                AccessoryPieceSlot.MOUNT -> currentState.copy(
-                    selectedMount = accessory
+                AccessoryPieceSlot.MOUNT -> current.copy(
+                    selectedMount = accessory,
+                    selectedAccessoryId = accessory.id,
+                    accessoryStats = emptyList(),
+                    isLoadingAccessoryStats = true,
+                    accessoryStatsError = null
                 )
             }
-            updatedState.copy(
-                selectedAccessoryId = accessory.id,
-
-                accessorySpellGroups = emptyList(),
-                isLoadingAccessorySpells =
-                    slot == AccessoryPieceSlot.CAPE ||
-                            slot == AccessoryPieceSlot.BAG,
-                accessorySpellsError = null,
-                accessoryStats = emptyList(),
-                isLoadingAccessoryStats =
-                    slot == AccessoryPieceSlot.MOUNT,
-                accessoryStatsError = null
-            )
         }
         when (slot) {
             AccessoryPieceSlot.CAPE,
             AccessoryPieceSlot.BAG -> {
-                accessorySpellsJob = viewModelScope.launch {
+                val requestJob = viewModelScope.launch {
                     try {
-                        val spells =
-                            repository.getAccessorySpells(accessory.id)
-
-                        if (_uiState.value.selectedAccessoryId == accessory.id) {
-                            _uiState.update {
-                                it.copy(
-                                    accessorySpellGroups = spells,
-                                    isLoadingAccessorySpells = false,
-                                    accessorySpellsError = null
-                                )
+                        val spells = repository.getAccessorySpells(accessory.id)
+                        _uiState.update { current ->
+                            when (slot) {
+                                AccessoryPieceSlot.CAPE -> {
+                                    if (current.selectedCape?.id != accessory.id) {
+                                        current
+                                    } else {
+                                        current.copy(
+                                            capeSpellGroups = spells,
+                                            isLoadingCapeSpells = false,
+                                            capeSpellsError = null
+                                        )
+                                    }
+                                }
+                                AccessoryPieceSlot.BAG -> {
+                                    if (current.selectedBag?.id != accessory.id) {
+                                        current
+                                    } else {
+                                        current.copy(
+                                            bagSpellGroups = spells,
+                                            isLoadingBagSpells = false,
+                                            bagSpellsError = null
+                                        )
+                                    }
+                                }
+                                else -> current
+                            }.let { updated ->
+                                if (updated.selectedAccessoryId == accessory.id) {
+                                    updated.copy(
+                                        accessorySpellGroups = spells,
+                                        isLoadingAccessorySpells = false,
+                                        accessorySpellsError = null
+                                    )
+                                } else {
+                                    updated
+                                }
                             }
                         }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        if (_uiState.value.selectedAccessoryId == accessory.id) {
-                            _uiState.update {
-                                it.copy(
-                                    isLoadingAccessorySpells = false,
-                                    accessorySpellsError =
-                                        e.message ?: "Could not load accessory spells"
-                                )
+                        _uiState.update { current ->
+                            when (slot) {
+                                AccessoryPieceSlot.CAPE -> {
+                                    if (current.selectedCape?.id != accessory.id) current
+                                    else current.copy(
+                                        isLoadingCapeSpells = false,
+                                        capeSpellsError = e.message?: "Could not load cape spells"
+                                    )
+                                }
+                                AccessoryPieceSlot.BAG -> {
+                                    if (current.selectedBag?.id != accessory.id) current
+                                    else current.copy(
+                                        isLoadingBagSpells = false,
+                                        bagSpellsError = e.message?: "Could not load bag spells"
+                                    )
+                                }
+                                else -> current
+                            }.let { updated ->
+                                if (updated.selectedAccessoryId == accessory.id) {
+                                    updated.copy(
+                                        isLoadingAccessorySpells = false,
+                                        accessorySpellsError = e.message?: "Could not load accessory spells"
+                                    )
+                                } else {
+                                    updated
+                                }
                             }
                         }
                     }
+                }
+                when (slot) {
+                    AccessoryPieceSlot.CAPE -> capeSpellJob = requestJob
+                    AccessoryPieceSlot.BAG -> bagSpellJob = requestJob
+                    else -> Unit
                 }
             }
             AccessoryPieceSlot.MOUNT -> {
                 accessoryStatsJob = viewModelScope.launch {
                     try {
-                        val stats =
-                            repository.getAccessoryStats(accessory.id)
-                        if (_uiState.value.selectedAccessoryId == accessory.id) {
+                        val stats = repository.getAccessoryStats(accessory.id)
+                        if (_uiState.value.selectedMount?.id == accessory.id) {
                             _uiState.update {
                                 it.copy(
                                     accessoryStats = stats,
@@ -595,12 +747,11 @@ class NewBuildViewModel(
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        if (_uiState.value.selectedAccessoryId == accessory.id) {
+                        if (_uiState.value.selectedMount?.id == accessory.id) {
                             _uiState.update {
                                 it.copy(
                                     isLoadingAccessoryStats = false,
-                                    accessoryStatsError =
-                                        e.message ?: "Could not load mount stats"
+                                    accessoryStatsError = e.message?: "Could not load mount stats"
                                 )
                             }
                         }
