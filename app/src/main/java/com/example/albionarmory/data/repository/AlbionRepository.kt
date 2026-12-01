@@ -5,7 +5,9 @@ import com.example.albionarmory.data.remote.AccessoryStatsData
 import com.example.albionarmory.data.remote.AlbionApi
 import com.example.albionarmory.data.remote.CategoryData
 import com.example.albionarmory.data.remote.WeaponData
+import com.example.albionarmory.data.remote.WeaponStatsData
 import com.example.albionarmory.data.remote.ArmorData
+import com.example.albionarmory.data.remote.ArmorStatsData
 import com.example.albionarmory.data.remote.SpellGroupData
 
 class AlbionRepository(
@@ -31,18 +33,17 @@ class AlbionRepository(
             tier = tier
         ).data
     }
-    suspend fun getT4Weapons(
-        subcategoryId: Int
-    ): List<WeaponData> {
+    suspend fun getT4Weapons(subcategoryId: Int): List<WeaponData> {
         return getWeapons(
             subcategoryId = subcategoryId,
             tier = 4
         )
     }
-    suspend fun getWeaponSpells(
-        weaponId: Int
-    ): List<SpellGroupData> {
+    suspend fun getWeaponSpells(weaponId: Int): List<SpellGroupData> {
         return api.getWeaponSpells(weaponId).data
+    }
+    suspend fun getWeaponStats(weaponId: Int): List<WeaponStatsData> {
+        return api.getWeaponStats(weaponId).data
     }
 
     // ARMORS
@@ -57,18 +58,17 @@ class AlbionRepository(
             tier = tier
         ).data
     }
-    suspend fun getT4Armors(
-        subcategoryId: Int
-    ): List<ArmorData> {
+    suspend fun getT4Armors(subcategoryId: Int): List<ArmorData> {
         return getArmors(
             subcategoryId = subcategoryId,
             tier = 4
         )
     }
-    suspend fun getArmorSpells(
-        armorId: Int
-    ): List<SpellGroupData> {
+    suspend fun getArmorSpells(armorId: Int): List<SpellGroupData> {
         return api.getArmorSpells(armorId).data
+    }
+    suspend fun getArmorStats(armorId: Int): List<ArmorStatsData> {
+        return api.getArmorStats(armorId).data
     }
 
     //ACCESORIES
@@ -86,22 +86,10 @@ class AlbionRepository(
             tier = tier
         ).data
     }
-    suspend fun getT4Accessories(
-        subcategoryId: Int
-    ): List<AccessoryData> {
-        return getAccessories(
-            subcategoryId = subcategoryId,
-            tier = 4
-        )
-    }
-    suspend fun getAccessorySpells(
-        accessoryId: Int
-    ): List<SpellGroupData> {
+    suspend fun getAccessorySpells(accessoryId: Int): List<SpellGroupData> {
         return api.getAccessorySpells(accessoryId).data
     }
-    suspend fun getAccessoryStats(
-        accessoryId: Int
-    ): List<AccessoryStatsData> {
+    suspend fun getAccessoryStats(accessoryId: Int): List<AccessoryStatsData> {
         return api.getAccessoryStats(accessoryId).data
     }
 }

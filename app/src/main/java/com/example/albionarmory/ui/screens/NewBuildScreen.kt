@@ -17,15 +17,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.example.albionarmory.data.local.AlbionDatabase
 import com.example.albionarmory.data.remote.AlbionApiClient
 import com.example.albionarmory.data.repository.AlbionRepository
 import com.example.albionarmory.data.remote.CategoryData
 import com.example.albionarmory.data.remote.SpellGroupData
 import com.example.albionarmory.data.remote.SubcategoryData
 import com.example.albionarmory.data.remote.WeaponData
+import com.example.albionarmory.data.repository.BuildRepository
 
 enum class BuildStep {
     WEAPON,
@@ -38,9 +41,13 @@ fun NewBuildRoute(
     onBack: () -> Unit,
     onReviewBuild: () -> Unit
 ) {
+    val context = LocalContext.current
     val factory = remember {
         NewBuildViewModel.Factory(
-            AlbionRepository(AlbionApiClient.api)
+            repository = AlbionRepository(AlbionApiClient.api),
+            buildRepository = BuildRepository(
+                AlbionDatabase.getDatabase(context).buildDao()
+            )
         )
     }
     val viewModel: NewBuildViewModel = viewModel(

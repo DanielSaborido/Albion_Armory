@@ -29,12 +29,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.albionarmory.data.remote.AccessoryData
 import com.example.albionarmory.data.remote.AccessoryStatsData
 import com.example.albionarmory.data.remote.ArmorData
+import com.example.albionarmory.data.remote.EquipmentBonus
 import com.example.albionarmory.data.remote.SpellGroupData
 import com.example.albionarmory.data.remote.WeaponData
 
@@ -58,11 +60,13 @@ fun BuildResumeScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
-                text = "Back",
-                modifier = Modifier
-                    .padding(8.dp)
-            )
+            TextButton(onClick = onBack) {
+                Text(
+                    "Back",
+                    modifier = Modifier
+                        .padding(8.dp)
+                )
+            }
             Text(
                 text = "Review Build",
                 style = MaterialTheme.typography.headlineSmall
@@ -86,8 +90,8 @@ fun BuildResumeScreen(
             text = "Equipment bonuses",
             style = MaterialTheme.typography.titleLarge
         )
-        Text(
-            text = "We’ll display the combined bonuses provided by your selected equipment here."
+        CombinedBonusesSection(
+            bonuses = state.combinedBonuses
         )
         Text(
             text = "Item details",
@@ -152,12 +156,63 @@ fun BuildResumeScreen(
         ) {
             Text("Confirm Build")
         }
-        TextButton(onClick = onBack) {
-            Text("Back")
+    }
+}
+
+@Composable
+fun CombinedBonusesSection(
+    bonuses: List<EquipmentBonus>
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+    ) {
+        Text(
+            text = "Combined Equipment Bonuses",
+            style = MaterialTheme.typography.titleLarge
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        if (bonuses.isEmpty()) {
+            Text(
+                text = "No equipment bonuses available yet.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            bonuses.forEach { bonus ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = bonus.name,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        text = formatBonusValue(bonus.value, bonus.unit),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
         }
     }
 }
 
+private fun formatBonusValue(
+    value: Double,
+    unit: String
+): String {
+    val formatted = if (value % 1.0 == 0.0) {
+        value.toLong().toString()
+    } else {
+        "%.2f".format(java.util.Locale.US, value)
+    }
+    return "$formatted$unit"
+}
 
 @Composable
 private fun EquipmentGrid(

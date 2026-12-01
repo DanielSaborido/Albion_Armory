@@ -3,14 +3,20 @@ package com.example.albionarmory.ui.screens
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.albionarmory.data.local.entity.BuildEntity
 import com.example.albionarmory.data.remote.AccessoryData
 import com.example.albionarmory.data.remote.AccessoryStatsData
 import com.example.albionarmory.data.remote.CategoryData
 import com.example.albionarmory.data.remote.SubcategoryData
 import com.example.albionarmory.data.remote.WeaponData
 import com.example.albionarmory.data.remote.ArmorData
+import com.example.albionarmory.data.remote.ArmorStatsData
+import com.example.albionarmory.data.remote.EquipmentBonus
+import com.example.albionarmory.data.remote.EquipmentStat
 import com.example.albionarmory.data.remote.SpellGroupData
+import com.example.albionarmory.data.remote.WeaponStatsData
 import com.example.albionarmory.data.repository.AlbionRepository
+import com.example.albionarmory.data.repository.BuildRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -47,6 +53,10 @@ data class NewBuildUiState(
     val isLoadingSpells: Boolean = false,
     val spellsError: String? = null,
 
+    val weaponStats: List<WeaponStatsData> = emptyList(),
+    val isLoadingWeaponStats: Boolean = false,
+    val weaponStatsError: String? = null,
+
     // ARMOR
     val selectedArmorCategoryId: Int? = null,
     val selectedArmorSubcategoryId: Int? = null,
@@ -77,6 +87,18 @@ data class NewBuildUiState(
     val isLoadingArmorSpells: Boolean = false,
     val armorSpellsError: String? = null,
 
+    val helmetStats: List<ArmorStatsData> = emptyList(),
+    val isLoadingHelmetStats: Boolean = false,
+    val helmetStatsError: String? = null,
+
+    val chestStats: List<ArmorStatsData> = emptyList(),
+    val isLoadingChestStats: Boolean = false,
+    val chestStatsError: String? = null,
+
+    val bootsStats: List<ArmorStatsData> = emptyList(),
+    val isLoadingBootsStats: Boolean = false,
+    val bootsStatsError: String? = null,
+
     // ACCESSORY
     val selectedAccessoryCategoryId: Int? = null,
     val selectedAccessorySubcategoryId: Int? = null,
@@ -105,29 +127,51 @@ data class NewBuildUiState(
 
     val accessoryStats: List<AccessoryStatsData> = emptyList(),
     val isLoadingAccessoryStats: Boolean = false,
-    val accessoryStatsError: String? = null
+    val accessoryStatsError: String? = null,
+
+    val capeStats: List<AccessoryStatsData> = emptyList(),
+    val isLoadingCapeStats: Boolean = false,
+    val capeStatsError: String? = null,
+
+    val bagStats: List<AccessoryStatsData> = emptyList(),
+    val isLoadingBagStats: Boolean = false,
+    val bagStatsError: String? = null,
+
+    // EQUIPMENT
+    val combinedBonuses: List<EquipmentBonus> = emptyList(),
+    val isLoadingEquipmentStats: Boolean = false,
+    val equipmentStatsError: String? = null,
+
+    // DATABASE
+    val isSavingBuild: Boolean = false,
+    val saveBuildError: String? = null,
+    val savedBuildId: Long? = null
 )
 
-
 class NewBuildViewModel(
-    private val repository: AlbionRepository
+    private val repository: AlbionRepository,
+    private val buildRepository: BuildRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(NewBuildUiState())
-    val uiState: StateFlow<NewBuildUiState> =
-        _uiState.asStateFlow()
+    val uiState: StateFlow<NewBuildUiState> = _uiState.asStateFlow()
     private var weaponRequestJob: Job? = null
     private var weaponSpellJob: Job? = null
+    private var weaponStatsJob: Job? = null
     private var armorRequestJob: Job? = null
     private var armorSpellJob: Job? = null
     private var helmetSpellJob: Job? = null
     private var chestSpellJob: Job? = null
     private var bootsSpellJob: Job? = null
+    private var helmetStatsJob: Job? = null
+    private var chestStatsJob: Job? = null
+    private var bootsStatsJob: Job? = null
     private var accessoryRequestJob: Job? = null
     private var accessoryStatsJob: Job? = null
     private var accessoryCategoriesJob: Job? = null
     private var capeSpellJob: Job? = null
     private var bagSpellJob: Job? = null
-
+    private var capeStatsJob: Job? = null
+    private var bagStatsJob: Job? = null
     init {
         loadCategories()
     }
@@ -155,6 +199,7 @@ class NewBuildViewModel(
             }
         }
     }
+
     fun retryCategories() {
         _uiState.update {
             it.copy(
@@ -219,6 +264,7 @@ class NewBuildViewModel(
                 spellsError = null
             )
         }
+        loadWeaponStats(weapon)
         weaponSpellJob = viewModelScope.launch {
             try {
                 val spells = repository.getWeaponSpells(weapon.id)
@@ -237,6 +283,44 @@ class NewBuildViewModel(
                         it.copy(
                             isLoadingSpells = false,
                             spellsError = e.message?: "Could not load weapon abilities"
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun loadWeaponStats(weapon: WeaponData) {
+        weaponStatsJob?.cancel()
+        _uiState.update {
+            it.copy(
+                weaponStats = emptyList(),
+                isLoadingWeaponStats = true,
+                weaponStatsError = null
+            )
+        }
+        updateCombinedBonuses()
+        weaponStatsJob = viewModelScope.launch {
+            try {
+                val stats = repository.getWeaponStats(weapon.id)
+                if (_uiState.value.selectedWeaponId == weapon.id) {
+                    _uiState.update {
+                        it.copy(
+                            weaponStats = stats,
+                            isLoadingWeaponStats = false,
+                            weaponStatsError = null
+                        )
+                    }
+                    updateCombinedBonuses()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (_uiState.value.selectedWeaponId == weapon.id) {
+                    _uiState.update {
+                        it.copy(
+                            isLoadingWeaponStats = false,
+                            weaponStatsError = e.message ?: "Could not load weapon stats"
                         )
                     }
                 }
@@ -391,6 +475,7 @@ class NewBuildViewModel(
                 armorSpellsError = null
             )
         }
+        loadArmorStats(armor)
         val requestJob = viewModelScope.launch {
             try {
                 val spells = repository.getArmorSpells(armor.id)
@@ -486,6 +571,96 @@ class NewBuildViewModel(
             ArmorPieceSlot.HELMET -> helmetSpellJob = requestJob
             ArmorPieceSlot.CHEST -> chestSpellJob = requestJob
             ArmorPieceSlot.BOOTS -> bootsSpellJob = requestJob
+        }
+    }
+
+    private fun loadArmorStats(armor: ArmorData) {
+        val slot = armor.getEquipmentSlot() ?: return
+        when (slot) {
+            ArmorPieceSlot.HELMET -> helmetStatsJob?.cancel()
+            ArmorPieceSlot.CHEST -> chestStatsJob?.cancel()
+            ArmorPieceSlot.BOOTS -> bootsStatsJob?.cancel()
+        }
+        _uiState.update { current ->
+            when (slot) {
+                ArmorPieceSlot.HELMET -> current.copy(
+                    helmetStats = emptyList(),
+                    isLoadingHelmetStats = true,
+                    helmetStatsError = null
+                )
+                ArmorPieceSlot.CHEST -> current.copy(
+                    chestStats = emptyList(),
+                    isLoadingChestStats = true,
+                    chestStatsError = null
+                )
+                ArmorPieceSlot.BOOTS -> current.copy(
+                    bootsStats = emptyList(),
+                    isLoadingBootsStats = true,
+                    bootsStatsError = null
+                )
+            }
+        }
+        updateCombinedBonuses()
+        val requestJob = viewModelScope.launch {
+            try {
+                val stats = repository.getArmorStats(armor.id)
+                _uiState.update { current ->
+                    when (slot) {
+                        ArmorPieceSlot.HELMET ->
+                            if (current.selectedHelmet?.id != armor.id) current
+                            else current.copy(
+                                helmetStats = stats,
+                                isLoadingHelmetStats = false,
+                                helmetStatsError = null
+                            )
+                        ArmorPieceSlot.CHEST ->
+                            if (current.selectedChest?.id != armor.id) current
+                            else current.copy(
+                                chestStats = stats,
+                                isLoadingChestStats = false,
+                                chestStatsError = null
+                            )
+                        ArmorPieceSlot.BOOTS ->
+                            if (current.selectedBoots?.id != armor.id) current
+                            else current.copy(
+                                bootsStats = stats,
+                                isLoadingBootsStats = false,
+                                bootsStatsError = null
+                            )
+                    }
+                }
+                updateCombinedBonuses()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { current ->
+                    when (slot) {
+                        ArmorPieceSlot.HELMET ->
+                            if (current.selectedHelmet?.id != armor.id) current
+                            else current.copy(
+                                isLoadingHelmetStats = false,
+                                helmetStatsError = e.message ?: "Could not load helmet stats"
+                            )
+                        ArmorPieceSlot.CHEST ->
+                            if (current.selectedChest?.id != armor.id) current
+                            else current.copy(
+                                isLoadingChestStats = false,
+                                chestStatsError = e.message ?: "Could not load chest stats"
+                            )
+                        ArmorPieceSlot.BOOTS ->
+                            if (current.selectedBoots?.id != armor.id) current
+                            else current.copy(
+                                isLoadingBootsStats = false,
+                                bootsStatsError = e.message ?: "Could not load boots stats"
+                            )
+                    }
+                }
+            }
+        }
+        when (slot) {
+            ArmorPieceSlot.HELMET -> helmetStatsJob = requestJob
+            ArmorPieceSlot.CHEST -> chestStatsJob = requestJob
+            ArmorPieceSlot.BOOTS -> bootsStatsJob = requestJob
         }
     }
 
@@ -618,6 +793,7 @@ class NewBuildViewModel(
             AccessoryPieceSlot.BAG -> bagSpellJob?.cancel()
             AccessoryPieceSlot.MOUNT -> accessoryStatsJob?.cancel()
         }
+        loadAccessoryEquipmentStats(accessory)
         _uiState.update { current ->
             when (slot) {
                 AccessoryPieceSlot.CAPE -> current.copy(
@@ -761,15 +937,240 @@ class NewBuildViewModel(
         }
     }
 
+    private fun loadAccessoryEquipmentStats(accessory: AccessoryData) {
+        val slot = accessory.getAccessorySlot() ?: return
+        val job = when (slot) {
+            AccessoryPieceSlot.CAPE -> capeStatsJob
+            AccessoryPieceSlot.BAG -> bagStatsJob
+            AccessoryPieceSlot.MOUNT -> return
+        }
+        job?.cancel()
+        _uiState.update { current ->
+            when (slot) {
+                AccessoryPieceSlot.CAPE -> current.copy(
+                    capeStats = emptyList(),
+                    isLoadingCapeStats = true,
+                    capeStatsError = null
+                )
+                AccessoryPieceSlot.BAG -> current.copy(
+                    bagStats = emptyList(),
+                    isLoadingBagStats = true,
+                    bagStatsError = null
+                )
+                AccessoryPieceSlot.MOUNT -> current
+            }
+        }
+        updateCombinedBonuses()
+        val requestJob = viewModelScope.launch {
+            try {
+                val stats = repository.getAccessoryStats(accessory.id)
+                _uiState.update { current ->
+                    when (slot) {
+                        AccessoryPieceSlot.CAPE ->
+                            if (current.selectedCape?.id != accessory.id) current
+                            else current.copy(
+                                capeStats = stats,
+                                isLoadingCapeStats = false,
+                                capeStatsError = null
+                            )
+                        AccessoryPieceSlot.BAG ->
+                            if (current.selectedBag?.id != accessory.id) current
+                            else current.copy(
+                                bagStats = stats,
+                                isLoadingBagStats = false,
+                                bagStatsError = null
+                            )
+                        AccessoryPieceSlot.MOUNT -> current
+                    }
+                }
+                updateCombinedBonuses()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { current ->
+                    when (slot) {
+                        AccessoryPieceSlot.CAPE ->
+                            if (current.selectedCape?.id != accessory.id) current
+                            else current.copy(
+                                isLoadingCapeStats = false,
+                                capeStatsError = e.message ?: "Could not load cape stats"
+                            )
+                        AccessoryPieceSlot.BAG ->
+                            if (current.selectedBag?.id != accessory.id) current
+                            else current.copy(
+                                isLoadingBagStats = false,
+                                bagStatsError = e.message ?: "Could not load bag stats"
+                            )
+                        AccessoryPieceSlot.MOUNT -> current
+                    }
+                }
+            }
+        }
+        when (slot) {
+            AccessoryPieceSlot.CAPE -> capeStatsJob = requestJob
+            AccessoryPieceSlot.BAG -> bagStatsJob = requestJob
+            AccessoryPieceSlot.MOUNT -> Unit
+        }
+    }
+
+    // EQUIPMENT
+    object EquipmentStatCalculator {
+        fun calculate(
+            statLists: List<List<EquipmentStat>>
+        ): List<EquipmentBonus> {
+            val totals = mutableMapOf<Pair<String, String>, Double>()
+            statLists.flatten().forEach { stat ->
+                val parsed = parseStatValue(stat.value) ?: return@forEach
+                val key = stat.name.trim() to parsed.second
+                totals[key] = (totals[key] ?: 0.0) + parsed.first
+            }
+            return totals.map { (key, value) ->
+                EquipmentBonus(
+                    name = key.first,
+                    value = value,
+                    unit = key.second
+                )
+            }.sortedBy { it.name }
+        }
+        private fun parseStatValue(value: String): Pair<Double, String>? {
+            val normalized = value.trim().replace(",", "")
+            val number = Regex("""[-+]?\d*\.?\d+""")
+                .find(normalized)
+                ?.value
+                ?.toDoubleOrNull()
+                ?: return null
+            val unit = normalized
+                .replaceFirst(Regex("""[-+]?\d*\.?\d+"""), "")
+                .trim()
+            return number to unit
+        }
+    }
+
+    private fun updateCombinedBonuses() {
+        val state = _uiState.value
+        val statLists: List<List<EquipmentStat>> = listOf(
+            state.weaponStats
+                .filter { it.enchantment == 0 }
+                .flatMap { group ->
+                    group.stats
+                        .filter {
+                            it.quality.equals("Normal", ignoreCase = true) &&
+                                    it.enchantment == 0
+                        }
+                        .flatMap { it.stats }
+                },
+            state.helmetStats
+                .filter { it.enchantment == 0 }
+                .flatMap { group ->
+                    group.stats
+                        .filter {
+                            it.quality.equals("Normal", ignoreCase = true) &&
+                                    it.enchantment == 0
+                        }
+                        .flatMap { it.stats }
+                },
+            state.chestStats
+                .filter { it.enchantment == 0 }
+                .flatMap { group ->
+                    group.stats
+                        .filter {
+                            it.quality.equals("Normal", ignoreCase = true) &&
+                                    it.enchantment == 0
+                        }
+                        .flatMap { it.stats }
+                },
+            state.bootsStats
+                .filter { it.enchantment == 0 }
+                .flatMap { group ->
+                    group.stats
+                        .filter {
+                            it.quality.equals("Normal", ignoreCase = true) &&
+                                    it.enchantment == 0
+                        }
+                        .flatMap { it.stats }
+                },
+            state.capeStats
+                .filter { it.enchantment == 0 }
+                .flatMap { group ->
+                    group.stats
+                        .filter {
+                            it.quality.equals("Normal", ignoreCase = true) &&
+                                    it.enchantment == 0
+                        }
+                        .flatMap { it.stats }
+                },
+            state.bagStats
+                .filter { it.enchantment == 0 }
+                .flatMap { group ->
+                    group.stats
+                        .filter {
+                            it.quality.equals("Normal", ignoreCase = true) &&
+                                    it.enchantment == 0
+                        }
+                        .flatMap { it.stats }
+                }
+        )
+        val bonuses = EquipmentStatCalculator.calculate(statLists)
+        _uiState.update {
+            it.copy(combinedBonuses = bonuses)
+        }
+    }
+
+    // DATABASE
+    fun saveCurrentBuild() {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isSavingBuild = true,
+                    saveBuildError = null,
+                    savedBuildId = null
+                )
+            }
+            try {
+                val state = _uiState.value
+                val selectedWeapon = state.weapons
+                    .find { it.id == state.selectedWeaponId }
+                val build = BuildEntity(
+                    firstHand = selectedWeapon?.name,
+                    head = state.selectedHelmet?.name,
+                    chest = state.selectedChest?.name,
+                    boots = state.selectedBoots?.name,
+                    cape = state.selectedCape?.name,
+                    bag = state.selectedBag?.name,
+                    mount = state.selectedMount?.name
+                )
+                val buildId = buildRepository.saveBuild(build)
+                _uiState.update {
+                    it.copy(
+                        isSavingBuild = false,
+                        savedBuildId = buildId,
+                        saveBuildError = null
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isSavingBuild = false,
+                        saveBuildError = e.message ?: "Failed to save build"
+                    )
+                }
+            }
+        }
+    }
+
     class Factory(
-        private val repository: AlbionRepository
+        private val repository: AlbionRepository,
+        private val buildRepository: BuildRepository
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(
             modelClass: Class<T>
         ): T {
             if (modelClass.isAssignableFrom(NewBuildViewModel::class.java)) {
-                return NewBuildViewModel(repository) as T
+                return NewBuildViewModel(
+                    repository = repository,
+                    buildRepository = buildRepository
+                ) as T
             }
             throw IllegalArgumentException("Unknown ViewModel")
         }
