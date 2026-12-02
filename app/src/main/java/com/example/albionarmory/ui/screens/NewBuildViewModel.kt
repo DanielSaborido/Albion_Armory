@@ -392,6 +392,24 @@ class NewBuildViewModel(
         }
     }
 
+    fun resetArmorFamilySelection() {
+        armorRequestJob?.cancel()
+
+        _uiState.update {
+            it.copy(
+                selectedArmorCategoryId = null,
+                selectedArmorSubcategoryId = null,
+                armors = emptyList(),
+                isLoadingArmors = false,
+                armorsError = null,
+                selectedArmorId = null,
+                armorSpellGroups = emptyList(),
+                isLoadingArmorSpells = false,
+                armorSpellsError = null
+            )
+        }
+    }
+
     fun selectArmorFamily(
         category: CategoryData,
         subcategory: SubcategoryData

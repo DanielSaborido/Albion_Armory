@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -25,9 +26,11 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -56,11 +59,32 @@ fun ArmorData.getEquipmentSlot(): ArmorPieceSlot? {
     }
 }
 
+fun SubcategoryData.getEquipmentSlot(): ArmorPieceSlot? {
+    return when (name) {
+        "Cowl", "Hoods", "Helmets", "Cap" ->
+            ArmorPieceSlot.HELMET
+        "Robes", "Jackets", "Armors", "Garb" ->
+            ArmorPieceSlot.CHEST
+        "Sandals", "Shoes", "Boots", "Workboots" ->
+            ArmorPieceSlot.BOOTS
+        else -> null
+    }
+}
+
 @Composable
 fun ArmorSelectionContent(
     state: NewBuildUiState,
-    viewModel: NewBuildViewModel
+    viewModel: NewBuildViewModel,
+    slot: ArmorPieceSlot? = null
 ) {
+    LaunchedEffect(Unit) {
+        viewModel.loadArmorCategories()
+    }
+    LaunchedEffect(slot) {
+        if (slot != null) {
+            viewModel.resetArmorFamilySelection()
+        }
+    }
     when {
         state.isLoadingArmorCategories -> {
             Box(
@@ -89,68 +113,107 @@ fun ArmorSelectionContent(
             }
         }
         else -> {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                item {
-                    Text(
-                        text = "Select an armor to see its variants",
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                }
-                item {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+            if (slot == null) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    item {
                         Text(
-                            text = "Your selected armor",
-                            style = MaterialTheme.typography.titleMedium
+                            text = "Select an armor to see its variants",
+                            style = MaterialTheme.typography.titleLarge
                         )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    }
+                    item {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            ArmorSummarySlot(
-                                modifier = Modifier.weight(1f),
-                                title = "Helmet",
-                                armor = state.selectedHelmet
+                            Text(
+                                text = "Your selected armor",
+                                style = MaterialTheme.typography.titleMedium
                             )
-                            ArmorSummarySlot(
-                                modifier = Modifier.weight(1f),
-                                title = "Chest",
-                                armor = state.selectedChest
-                            )
-                            ArmorSummarySlot(
-                                modifier = Modifier.weight(1f),
-                                title = "Boots",
-                                armor = state.selectedBoots
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                ArmorSummarySlot(
+                                    modifier = Modifier.weight(1f),
+                                    title = "Helmet",
+                                    armor = state.selectedHelmet
+                                )
+                                ArmorSummarySlot(
+                                    modifier = Modifier.weight(1f),
+                                    title = "Chest",
+                                    armor = state.selectedChest
+                                )
+                                ArmorSummarySlot(
+                                    modifier = Modifier.weight(1f),
+                                    title = "Boots",
+                                    armor = state.selectedBoots
+                                )
+                            }
+                        }
+                    }
+                    items(
+                        items = state.armorCategories,
+                        key = { it.id }
+                    ) { category ->
+                        val visibleSubcategories = category.subcategories
+                        if (visibleSubcategories.isNotEmpty()) {
+                            ArmorCategoryCard(
+                                category = category,
+                                subcategories = visibleSubcategories,
+                                selectedCategoryId = state.selectedArmorCategoryId,
+                                selectedSubcategoryId = state.selectedArmorSubcategoryId,
+                                armors = state.armors,
+                                isLoadingArmors = state.isLoadingArmors,
+                                armorsError = state.armorsError,
+                                selectedHelmetId = state.selectedHelmet?.id,
+                                selectedChestId = state.selectedChest?.id,
+                                selectedBootsId = state.selectedBoots?.id,
+                                expandedArmorId = state.selectedArmorId,
+                                spellGroups = state.armorSpellGroups,
+                                isLoadingSpells = state.isLoadingArmorSpells,
+                                spellsError = state.armorSpellsError,
+                                onFamilySelected = viewModel::selectArmorFamily,
+                                onArmorSelected = viewModel::selectArmor
                             )
                         }
                     }
                 }
-                items(
-                    items = state.armorCategories,
-                    key = { it.id }
-                ) { category ->
-                    ArmorCategoryCard(
-                        category = category,
-                        selectedCategoryId = state.selectedArmorCategoryId,
-                        selectedSubcategoryId = state.selectedArmorSubcategoryId,
-                        armors = state.armors,
-                        isLoadingArmors = state.isLoadingArmors,
-                        armorsError = state.armorsError,
-                        selectedHelmetId = state.selectedHelmet?.id,
-                        selectedChestId = state.selectedChest?.id,
-                        selectedBootsId = state.selectedBoots?.id,
-                        expandedArmorId = state.selectedArmorId,
-                        spellGroups = state.armorSpellGroups,
-                        isLoadingSpells = state.isLoadingArmorSpells,
-                        spellsError = state.armorSpellsError,
-                        onFamilySelected = viewModel::selectArmorFamily,
-                        onArmorSelected = viewModel::selectArmor
-                    )
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentHeight(),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    state.armorCategories.forEach { category ->
+                        val visibleSubcategories = category.subcategories.filter {
+                            it.getEquipmentSlot() == slot
+                        }
+                        if (visibleSubcategories.isNotEmpty()) {
+                            ArmorCategoryCard(
+                                category = category,
+                                subcategories = visibleSubcategories,
+                                selectedCategoryId = state.selectedArmorCategoryId,
+                                selectedSubcategoryId = state.selectedArmorSubcategoryId,
+                                armors = state.armors,
+                                isLoadingArmors = state.isLoadingArmors,
+                                armorsError = state.armorsError,
+                                selectedHelmetId = state.selectedHelmet?.id,
+                                selectedChestId = state.selectedChest?.id,
+                                selectedBootsId = state.selectedBoots?.id,
+                                expandedArmorId = state.selectedArmorId,
+                                spellGroups = state.armorSpellGroups,
+                                isLoadingSpells = state.isLoadingArmorSpells,
+                                spellsError = state.armorSpellsError,
+                                onFamilySelected = viewModel::selectArmorFamily,
+                                onArmorSelected = viewModel::selectArmor
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -210,6 +273,7 @@ private fun ArmorSummarySlot(
 @Composable
 private fun ArmorCategoryCard(
     category: CategoryData,
+    subcategories: List<SubcategoryData>,
     selectedCategoryId: Int?,
     selectedSubcategoryId: Int?,
     armors: List<ArmorData>,
@@ -240,12 +304,10 @@ private fun ArmorCategoryCard(
                 style = MaterialTheme.typography.titleMedium
             )
             Row(
-                modifier = Modifier.horizontalScroll(
-                    rememberScrollState()
-                ),
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                category.subcategories.forEach { subcategory ->
+                subcategories.forEach { subcategory ->
                     FilterChip(
                         selected = selectedSubcategoryId == subcategory.id,
                         onClick = {
@@ -284,12 +346,9 @@ private fun ArmorCategoryCard(
                         armors.forEach { armor ->
                             val equipmentSlot = armor.getEquipmentSlot()
                             val isSelectedForBuild = when (equipmentSlot) {
-                                ArmorPieceSlot.HELMET ->
-                                    selectedHelmetId == armor.id
-                                ArmorPieceSlot.CHEST ->
-                                    selectedChestId == armor.id
-                                ArmorPieceSlot.BOOTS ->
-                                    selectedBootsId == armor.id
+                                ArmorPieceSlot.HELMET -> selectedHelmetId == armor.id
+                                ArmorPieceSlot.CHEST -> selectedChestId == armor.id
+                                ArmorPieceSlot.BOOTS -> selectedBootsId == armor.id
                                 null -> false
                             }
                             val isExpanded = expandedArmorId == armor.id
@@ -414,7 +473,7 @@ private fun ArmorItem(
                     )
                 }
             }
-            androidx.compose.material3.Icon(
+            Icon(
                 imageVector = if (expanded) {
                     Icons.Default.ArrowUpward
                 } else {

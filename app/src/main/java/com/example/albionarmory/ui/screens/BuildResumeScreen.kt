@@ -84,6 +84,7 @@ fun BuildResumeScreen(
                 it.id == state.selectedWeaponId
             },
             chest = state.selectedChest,
+            boots = state.selectedBoots,
             mount = state.selectedMount
         )
         Text(
@@ -221,6 +222,7 @@ private fun EquipmentGrid(
     cape: AccessoryData?,
     weapon: WeaponData?,
     chest: ArmorData?,
+    boots: ArmorData?,
     mount: AccessoryData?
 ) {
     Column(
@@ -242,16 +244,16 @@ private fun EquipmentGrid(
         ) {
             EquipmentSlot("Weapon", weapon?.name, weapon?.icon, Modifier.weight(1f))
             EquipmentSlot("Chest", chest?.name, chest?.icon, Modifier.weight(1f))
-            EquipmentSlot("Secondary", null, null, Modifier.weight(1f))
+            EquipmentSlot("Mount", mount?.name, mount?.icon, Modifier.weight(1f))
         }
 
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            EquipmentSlot("", null, null, Modifier.weight(1f))
-            EquipmentSlot("Mount", mount?.name, mount?.icon, Modifier.weight(1f))
-            EquipmentSlot("", null, null, Modifier.weight(1f))
+            Spacer(modifier = Modifier.weight(1f))
+            EquipmentSlot("Boots", boots?.name, boots?.icon, Modifier.weight(1f))
+            Spacer(modifier = Modifier.weight(1f))
         }
     }
 }

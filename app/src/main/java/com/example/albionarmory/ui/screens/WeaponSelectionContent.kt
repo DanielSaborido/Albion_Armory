@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -41,7 +42,8 @@ import kotlin.collections.forEach
 @Composable
 fun WeaponSelectionContent(
     state: NewBuildUiState,
-    viewModel: NewBuildViewModel
+    viewModel: NewBuildViewModel,
+    edit: Boolean = false
 ) {
     when {
         state.isLoadingCategories -> {
@@ -52,7 +54,6 @@ fun WeaponSelectionContent(
                 CircularProgressIndicator()
             }
         }
-
         state.categoriesError != null -> {
             Column(
                 modifier = Modifier
@@ -72,39 +73,62 @@ fun WeaponSelectionContent(
                 }
             }
         }
-
         else -> {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                item {
-                    Text(
-                        text = "Select a weapon to see its variants",
-                        style = MaterialTheme.typography.titleLarge
-                    )
+            if (!edit) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    item {
+                        Text(
+                            text = "Select a weapon to see its variants",
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                    }
+                    items(
+                        items = state.categories,
+                        key = { it.id }
+                    ) { category ->
+                        WeaponCategoryCard(
+                            category = category,
+                            selectedCategoryId = state.selectedCategoryId,
+                            selectedSubcategoryId = state.selectedSubcategoryId,
+                            weapons = state.weapons,
+                            isLoadingWeapons = state.isLoadingWeapons,
+                            weaponsError = state.weaponsError,
+                            selectedWeaponId = state.selectedWeaponId,
+                            spellGroups = state.spellGroups,
+                            isLoadingSpells = state.isLoadingSpells,
+                            spellsError = state.spellsError,
+                            onFamilySelected = viewModel::selectFamily,
+                            onWeaponSelected = viewModel::selectWeapon
+                        )
+                    }
                 }
-
-                items(
-                    items = state.categories,
-                    key = { it.id }
-                ) { category ->
-
-                    WeaponCategoryCard(
-                        category = category,
-                        selectedCategoryId = state.selectedCategoryId,
-                        selectedSubcategoryId = state.selectedSubcategoryId,
-                        weapons = state.weapons,
-                        isLoadingWeapons = state.isLoadingWeapons,
-                        weaponsError = state.weaponsError,
-                        selectedWeaponId = state.selectedWeaponId,
-                        spellGroups = state.spellGroups,
-                        isLoadingSpells = state.isLoadingSpells,
-                        spellsError = state.spellsError,
-                        onFamilySelected = viewModel::selectFamily,
-                        onWeaponSelected = viewModel::selectWeapon
-                    )
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentHeight(),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    state.categories.forEach { category ->
+                        WeaponCategoryCard(
+                            category = category,
+                            selectedCategoryId = state.selectedCategoryId,
+                            selectedSubcategoryId = state.selectedSubcategoryId,
+                            weapons = state.weapons,
+                            isLoadingWeapons = state.isLoadingWeapons,
+                            weaponsError = state.weaponsError,
+                            selectedWeaponId = state.selectedWeaponId,
+                            spellGroups = state.spellGroups,
+                            isLoadingSpells = state.isLoadingSpells,
+                            spellsError = state.spellsError,
+                            onFamilySelected = viewModel::selectFamily,
+                            onWeaponSelected = viewModel::selectWeapon
+                        )
+                    }
                 }
             }
         }
@@ -141,9 +165,7 @@ private fun WeaponCategoryCard(
                 style = MaterialTheme.typography.titleMedium
             )
             Row(
-                modifier = Modifier.horizontalScroll(
-                    rememberScrollState()
-                ),
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 category.subcategories.forEach { subcategory ->

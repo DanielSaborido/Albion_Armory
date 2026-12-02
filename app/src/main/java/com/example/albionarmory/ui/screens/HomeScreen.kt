@@ -136,8 +136,9 @@ fun HomeScreen(
                                     )
                                 }
                                 IconButton(
-                                    onClick = {},
-                                    enabled = false
+                                    onClick = {
+                                        onBuildClick(build)
+                                    }
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Edit,
