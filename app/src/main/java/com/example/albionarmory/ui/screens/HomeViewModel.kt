@@ -47,12 +47,26 @@ fun BuildEntity.toBuildSummary(): BuildSummary {
     return BuildSummary(
         id = id,
         name = "Build #$id",
+
         weaponName = firstHand,
+        weaponIcon = firstHandIcon,
+
         helmetName = head,
+        helmetIcon = headIcon,
+
         chestName = chest,
+        chestIcon = chestIcon,
+
         bootsName = boots,
+        bootsIcon = bootsIcon,
+
         capeName = cape,
+        capeIcon = capeIcon,
+
         bagName = bag,
-        mountName = mount
+        bagIcon = bagIcon,
+
+        mountName = mount,
+        mountIcon = mountIcon
     )
 }

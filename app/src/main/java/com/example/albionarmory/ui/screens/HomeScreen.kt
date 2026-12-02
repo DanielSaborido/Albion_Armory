@@ -13,18 +13,27 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 
 data class BuildSummary(
     val id: Long,
     val name: String,
     val weaponName: String?,
+    val weaponIcon: String?,
     val helmetName: String?,
+    val helmetIcon: String?,
     val chestName: String?,
+    val chestIcon: String?,
     val bootsName: String?,
+    val bootsIcon: String?,
     val capeName: String?,
+    val capeIcon: String?,
     val bagName: String?,
-    val mountName: String?
+    val bagIcon: String?,
+    val mountName: String?,
+    val mountIcon: String?
 )
 
 @Composable
@@ -99,25 +108,18 @@ fun HomeScreen(
                     key = { it.id }
                 ) { build ->
                     val isExpanded = expandedBuildId == build.id
-                    Card(
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp)
-                        ) {
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp)) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column(
-                                    modifier = Modifier.weight(1f)
-                                ) {
+                                Column(Modifier.weight(1f)) {
                                     Text(
                                         text = build.name,
                                         style = MaterialTheme.typography.titleMedium
                                     )
                                     Text(
-                                        text = build.weaponName
-                                            ?: "No weapon selected",
+                                        text = build.weaponName?: "No weapon selected",
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
@@ -128,16 +130,9 @@ fun HomeScreen(
                                     }
                                 ) {
                                     Icon(
-                                        imageVector = if (isExpanded) {
-                                            Icons.Default.VisibilityOff
-                                        } else {
-                                            Icons.Default.Visibility
-                                        },
-                                        contentDescription = if (isExpanded) {
-                                            "Hide build"
-                                        } else {
-                                            "Show build"
-                                        }
+                                        imageVector = if (isExpanded) Icons.Default.VisibilityOff
+                                        else Icons.Default.Visibility,
+                                        contentDescription = "Show or hide build"
                                     )
                                 }
                                 IconButton(
@@ -152,9 +147,7 @@ fun HomeScreen(
                                 IconButton(
                                     onClick = {
                                         onDeleteBuild(build.id)
-                                        if (expandedBuildId == build.id) {
-                                            expandedBuildId = null
-                                        }
+                                        if (isExpanded) expandedBuildId = null
                                     }
                                 ) {
                                     Icon(
@@ -165,21 +158,47 @@ fun HomeScreen(
                                 }
                             }
                             if (isExpanded) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(vertical = 12.dp)
-                                )
+                                HorizontalDivider(Modifier.padding(vertical = 12.dp))
                                 Text(
                                     text = "Equipment",
                                     style = MaterialTheme.typography.titleSmall
                                 )
                                 Spacer(Modifier.height(8.dp))
-                                EquipmentPreviewRow("Weapon", build.weaponName)
-                                EquipmentPreviewRow("Helmet", build.helmetName)
-                                EquipmentPreviewRow("Chest", build.chestName)
-                                EquipmentPreviewRow("Boots", build.bootsName)
-                                EquipmentPreviewRow("Cape", build.capeName)
-                                EquipmentPreviewRow("Bag", build.bagName)
-                                EquipmentPreviewRow("Mount", build.mountName)
+                                EquipmentPreviewItem(
+                                    "Weapon",
+                                    build.weaponName,
+                                    build.weaponIcon
+                                )
+                                EquipmentPreviewItem(
+                                    "Helmet",
+                                    build.helmetName,
+                                    build.helmetIcon
+                                )
+                                EquipmentPreviewItem(
+                                    "Chest",
+                                    build.chestName,
+                                    build.chestIcon
+                                )
+                                EquipmentPreviewItem(
+                                    "Boots",
+                                    build.bootsName,
+                                    build.bootsIcon
+                                )
+                                EquipmentPreviewItem(
+                                    "Cape",
+                                    build.capeName,
+                                    build.capeIcon
+                                )
+                                EquipmentPreviewItem(
+                                    "Bag",
+                                    build.bagName,
+                                    build.bagIcon
+                                )
+                                EquipmentPreviewItem(
+                                    "Mount",
+                                    build.mountName,
+                                    build.mountIcon
+                                )
                             }
                         }
                     }
@@ -190,23 +209,38 @@ fun HomeScreen(
 }
 
 @Composable
-private fun EquipmentPreviewRow(
+private fun EquipmentPreviewItem(
     slot: String,
-    itemName: String?
+    itemName: String?,
+    iconUrl: String?
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 3.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+            .padding(vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = slot,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = itemName ?: "Not selected",
-            style = MaterialTheme.typography.bodyMedium
-        )
+        if (!iconUrl.isNullOrBlank()) {
+            AsyncImage(
+                model = iconUrl,
+                contentDescription = itemName,
+                modifier = Modifier.size(44.dp),
+                contentScale = ContentScale.Fit
+            )
+        } else {
+            Spacer(Modifier.size(44.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text(
+                slot,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                itemName ?: "Not selected",
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
     }
 }

@@ -1132,12 +1132,19 @@ class NewBuildViewModel(
                     .find { it.id == state.selectedWeaponId }
                 val build = BuildEntity(
                     firstHand = selectedWeapon?.name,
+                    firstHandIcon = selectedWeapon?.icon,
                     head = state.selectedHelmet?.name,
+                    headIcon = state.selectedHelmet?.icon,
                     chest = state.selectedChest?.name,
+                    chestIcon = state.selectedChest?.icon,
                     boots = state.selectedBoots?.name,
+                    bootsIcon = state.selectedBoots?.icon,
                     cape = state.selectedCape?.name,
+                    capeIcon = state.selectedCape?.icon,
                     bag = state.selectedBag?.name,
-                    mount = state.selectedMount?.name
+                    bagIcon = state.selectedBag?.icon,
+                    mount = state.selectedMount?.name,
+                    mountIcon = state.selectedMount?.icon
                 )
                 val buildId = buildRepository.saveBuild(build)
                 _uiState.update {
