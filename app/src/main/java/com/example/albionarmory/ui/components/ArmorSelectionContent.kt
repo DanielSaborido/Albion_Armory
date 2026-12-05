@@ -1,4 +1,4 @@
-package com.example.albionarmory.ui.screens
+package com.example.albionarmory.ui.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -40,6 +40,8 @@ import com.example.albionarmory.data.remote.ArmorData
 import com.example.albionarmory.data.remote.CategoryData
 import com.example.albionarmory.data.remote.SpellGroupData
 import com.example.albionarmory.data.remote.SubcategoryData
+import com.example.albionarmory.ui.screens.BuildUiState
+import com.example.albionarmory.ui.screens.BuildViewModel
 
 enum class ArmorPieceSlot {
     HELMET,

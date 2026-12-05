@@ -13,6 +13,10 @@ import com.example.albionarmory.data.remote.EquipmentBonus
 import com.example.albionarmory.data.remote.EquipmentStat
 import com.example.albionarmory.data.repository.AlbionRepository
 import com.example.albionarmory.data.repository.BuildRepository
+import com.example.albionarmory.ui.components.AccessoryPieceSlot
+import com.example.albionarmory.ui.components.ArmorPieceSlot
+import com.example.albionarmory.ui.components.getAccessorySlot
+import com.example.albionarmory.ui.components.getEquipmentSlot
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

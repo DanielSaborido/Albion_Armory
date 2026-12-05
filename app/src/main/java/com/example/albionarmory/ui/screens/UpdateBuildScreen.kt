@@ -2,10 +2,12 @@ package com.example.albionarmory.ui.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -33,6 +35,13 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.albionarmory.data.local.entity.BuildEntity
 import com.example.albionarmory.data.repository.BuildRepository
+import com.example.albionarmory.ui.components.AccessoryPieceSlot
+import com.example.albionarmory.ui.components.AccessorySelectionContent
+import com.example.albionarmory.ui.components.ArmorPieceSlot
+import com.example.albionarmory.ui.components.ArmorSelectionContent
+import com.example.albionarmory.ui.components.EquipmentGrid
+import com.example.albionarmory.ui.components.EquipmentGridItem
+import com.example.albionarmory.ui.components.WeaponSelectionContent
 import kotlinx.coroutines.launch
 
 enum class BuildEquipmentSlot {
@@ -138,274 +147,260 @@ fun UpdateScreen(
         }
     }
 
-    Column(
+    val saveChanges: () -> Unit = {
+        scope.launch {
+            isSaving = true
+            saveError = null
+
+            try {
+                buildRepository.updateBuild(updatedBuild)
+                isSaving = false
+                onUpdated()
+            } catch (e: Exception) {
+                isSaving = false
+                saveError = e.message ?: "Could not update build"
+            }
+        }
+    }
+
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            OutlinedButton(onClick = onBack) {
-                Text("Back")
-            }
-            Text(
-                text = "Update Build",
-                style = MaterialTheme.typography.headlineSmall
-            )
-        }
-        Text(
-            text = "Equipment",
-            style = MaterialTheme.typography.titleLarge
-        )
-        UpdateEquipmentGrid(
-            build = updatedBuild,
-            selectedSlot = selectedSlot,
-            onSlotSelected = { selectedSlot = it }
-        )
-        Text(
-            text = "Select equipment to change",
-            style = MaterialTheme.typography.titleMedium
-        )
-        when (selectedSlot) {
-            BuildEquipmentSlot.WEAPON -> {
-                WeaponSelectionContent(
-                    state = state,
-                    viewModel = viewModel,
-                    edit = true
-                )
-            }
-            BuildEquipmentSlot.HELMET -> {
-                ArmorSelectionContent(
-                    state = state,
-                    viewModel = viewModel,
-                    slot = ArmorPieceSlot.HELMET
-                )
-            }
-            BuildEquipmentSlot.CHEST -> {
-                ArmorSelectionContent(
-                    state = state,
-                    viewModel = viewModel,
-                    slot = ArmorPieceSlot.CHEST
-                )
-            }
-            BuildEquipmentSlot.BOOTS -> {
-                ArmorSelectionContent(
-                    state = state,
-                    viewModel = viewModel,
-                    slot = ArmorPieceSlot.BOOTS
-                )
-            }
-            BuildEquipmentSlot.CAPE -> {
-                AccessorySelectionContent(
-                    state = state,
-                    viewModel = viewModel,
-                    slot = AccessoryPieceSlot.CAPE
-                )
-            }
-            BuildEquipmentSlot.BAG -> {
-                AccessorySelectionContent(
-                    state = state,
-                    viewModel = viewModel,
-                    slot = AccessoryPieceSlot.BAG
-                )
-            }
-            BuildEquipmentSlot.MOUNT -> {
-                AccessorySelectionContent(
-                    state = state,
-                    viewModel = viewModel,
-                    slot = AccessoryPieceSlot.MOUNT
-                )
-            }
-            null -> {
-                Text(
-                    text = "Tap an equipment slot above to choose a replacement.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        if (saveError != null) {
-            Text(
-                text = saveError!!,
-                color = MaterialTheme.colorScheme.error
-            )
-        }
-        Button(
-            onClick = {
-                scope.launch {
-                    isSaving = true
-                    saveError = null
-                    try {
-                        buildRepository.updateBuild(updatedBuild)
-                        isSaving = false
-                        onUpdated()
-                    } catch (e: Exception) {
-                        isSaving = false
-                        saveError = e.message ?: "Could not update build"
-                    }
-                }
-            },
-            enabled = !isSaving,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(if (isSaving) "Saving..." else "Save Changes")
-        }
-    }
-}
+        val isLandscape = maxWidth > maxHeight
 
-@Composable
-private fun UpdateEquipmentGrid(
-    build: BuildEntity,
-    selectedSlot: BuildEquipmentSlot?,
-    onSlotSelected: (BuildEquipmentSlot) -> Unit
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            UpdateEquipmentSlot(
-                slotName = "Bag",
-                itemName = build.bag,
-                imageUrl = build.bagIcon,
-                isSelected = selectedSlot == BuildEquipmentSlot.BAG,
-                modifier = Modifier.weight(1f)
-            ) {
-                onSlotSelected(BuildEquipmentSlot.BAG)
-            }
-            UpdateEquipmentSlot(
-                slotName = "Head",
-                itemName = build.head,
-                imageUrl = build.headIcon,
-                isSelected = selectedSlot == BuildEquipmentSlot.HELMET,
-                modifier = Modifier.weight(1f)
-            ) {
-                onSlotSelected(BuildEquipmentSlot.HELMET)
-            }
-            UpdateEquipmentSlot(
-                slotName = "Cape",
-                itemName = build.cape,
-                imageUrl = build.capeIcon,
-                isSelected = selectedSlot == BuildEquipmentSlot.CAPE,
-                modifier = Modifier.weight(1f)
-            ) {
-                onSlotSelected(BuildEquipmentSlot.CAPE)
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            UpdateEquipmentSlot(
-                slotName = "Weapon",
-                itemName = build.firstHand,
-                imageUrl = build.firstHandIcon,
-                isSelected = selectedSlot == BuildEquipmentSlot.WEAPON,
-                modifier = Modifier.weight(1f)
-            ) {
-                onSlotSelected(BuildEquipmentSlot.WEAPON)
-            }
-            UpdateEquipmentSlot(
-                slotName = "Chest",
-                itemName = build.chest,
-                imageUrl = build.chestIcon,
-                isSelected = selectedSlot == BuildEquipmentSlot.CHEST,
-                modifier = Modifier.weight(1f)
-            ) {
-                onSlotSelected(BuildEquipmentSlot.CHEST)
-            }
-            UpdateEquipmentSlot(
-                slotName = "Mount",
-                itemName = build.mount,
-                imageUrl = build.mountIcon,
-                isSelected = selectedSlot == BuildEquipmentSlot.MOUNT,
-                modifier = Modifier.weight(1f)
-            ) {
-                onSlotSelected(BuildEquipmentSlot.MOUNT)
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Spacer(modifier = Modifier.weight(1f))
-            UpdateEquipmentSlot(
-                slotName = "Boots",
-                itemName = build.boots,
-                imageUrl = build.bootsIcon,
-                isSelected = selectedSlot == BuildEquipmentSlot.BOOTS,
-                modifier = Modifier.weight(1f)
-            ) {
-                onSlotSelected(BuildEquipmentSlot.BOOTS)
-            }
-            Spacer(modifier = Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-private fun UpdateEquipmentSlot(
-    slotName: String,
-    itemName: String?,
-    imageUrl: String?,
-    isSelected: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: (() -> Unit)?
-) {
-    Card(
-        modifier = modifier
-            .aspectRatio(0.9f)
-            .clickable(
-                enabled = onClick != null,
-                onClick = { onClick?.invoke() }
-            ),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) {
-                MaterialTheme.colorScheme.primaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant
-            }
-        )
-    ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            if (slotName.isNotBlank()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedButton(onClick = onBack) {
+                    Text("Back")
+                }
                 Text(
-                    text = slotName,
-                    style = MaterialTheme.typography.labelMedium
+                    text = "Update Build",
+                    style = MaterialTheme.typography.headlineSmall
                 )
             }
-            if (imageUrl != null) {
-                AsyncImage(
-                    model = imageUrl,
-                    contentDescription = itemName,
+
+            if (isLandscape) {
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f),
-                    contentScale = ContentScale.Fit
-                )
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(0.3f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = "Equipment",
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                        EquipmentGrid(
+                            bag = updatedBuild.bag?.let {
+                                EquipmentGridItem(it, updatedBuild.bagIcon)
+                            },
+                            helmet = updatedBuild.head?.let {
+                                EquipmentGridItem(it, updatedBuild.headIcon)
+                            },
+                            cape = updatedBuild.cape?.let {
+                                EquipmentGridItem(it, updatedBuild.capeIcon)
+                            },
+                            weapon = updatedBuild.firstHand?.let {
+                                EquipmentGridItem(it, updatedBuild.firstHandIcon)
+                            },
+                            chest = updatedBuild.chest?.let {
+                                EquipmentGridItem(it, updatedBuild.chestIcon)
+                            },
+                            boots = updatedBuild.boots?.let {
+                                EquipmentGridItem(it, updatedBuild.bootsIcon)
+                            },
+                            mount = updatedBuild.mount?.let {
+                                EquipmentGridItem(it, updatedBuild.mountIcon)
+                            },
+                            selectedSlot = selectedSlot?.name,
+                            onSlotSelected = { slotName ->
+                                selectedSlot = BuildEquipmentSlot.valueOf(slotName)
+                            }
+                        )
+                        if (saveError != null) {
+                            Text(
+                                text = saveError!!,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+
+                        Button(
+                            onClick = saveChanges,
+                            enabled = !isSaving,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(if (isSaving) "Saving..." else "Save Changes")
+                        }
+                    }
+
+                    // Right pane: equipment lists (70%).
+                    Column(
+                        modifier = Modifier
+                            .weight(0.7f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = "Select equipment to change",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+
+                        UpdateEquipmentPicker(
+                            selectedSlot = selectedSlot,
+                            state = state,
+                            viewModel = viewModel
+                        )
+                    }
+                }
+            } else {
+                // Portrait layout: keep the original vertical arrangement.
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Text(
+                        text = "Equipment",
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    EquipmentGrid(
+                        bag = updatedBuild.bag?.let {
+                            EquipmentGridItem(it, updatedBuild.bagIcon)
+                        },
+                        helmet = updatedBuild.head?.let {
+                            EquipmentGridItem(it, updatedBuild.headIcon)
+                        },
+                        cape = updatedBuild.cape?.let {
+                            EquipmentGridItem(it, updatedBuild.capeIcon)
+                        },
+                        weapon = updatedBuild.firstHand?.let {
+                            EquipmentGridItem(it, updatedBuild.firstHandIcon)
+                        },
+                        chest = updatedBuild.chest?.let {
+                            EquipmentGridItem(it, updatedBuild.chestIcon)
+                        },
+                        boots = updatedBuild.boots?.let {
+                            EquipmentGridItem(it, updatedBuild.bootsIcon)
+                        },
+                        mount = updatedBuild.mount?.let {
+                            EquipmentGridItem(it, updatedBuild.mountIcon)
+                        },
+                        selectedSlot = selectedSlot?.name,
+                        onSlotSelected = { slotName ->
+                            selectedSlot = BuildEquipmentSlot.valueOf(slotName)
+                        }
+                    )
+                    Text(
+                        text = "Select equipment to change",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+
+                    UpdateEquipmentPicker(
+                        selectedSlot = selectedSlot,
+                        state = state,
+                        viewModel = viewModel
+                    )
+
+                    if (saveError != null) {
+                        Text(
+                            text = saveError!!,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+
+                    Button(
+                        onClick = saveChanges,
+                        enabled = !isSaving,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(if (isSaving) "Saving..." else "Save Changes")
+                    }
+                }
             }
-            if (itemName != null) {
-                Text(
-                    text = itemName,
-                    style = MaterialTheme.typography.bodySmall,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2
-                )
-            }
+        }
+    }
+}
+
+@Composable
+private fun UpdateEquipmentPicker(
+    selectedSlot: BuildEquipmentSlot?,
+    state: BuildUiState,
+    viewModel: BuildViewModel
+) {
+    when (selectedSlot) {
+        BuildEquipmentSlot.WEAPON -> {
+            WeaponSelectionContent(
+                state = state,
+                viewModel = viewModel,
+                edit = true
+            )
+        }
+        BuildEquipmentSlot.HELMET -> {
+            ArmorSelectionContent(
+                state = state,
+                viewModel = viewModel,
+                slot = ArmorPieceSlot.HELMET
+            )
+        }
+        BuildEquipmentSlot.CHEST -> {
+            ArmorSelectionContent(
+                state = state,
+                viewModel = viewModel,
+                slot = ArmorPieceSlot.CHEST
+            )
+        }
+        BuildEquipmentSlot.BOOTS -> {
+            ArmorSelectionContent(
+                state = state,
+                viewModel = viewModel,
+                slot = ArmorPieceSlot.BOOTS
+            )
+        }
+        BuildEquipmentSlot.CAPE -> {
+            AccessorySelectionContent(
+                state = state,
+                viewModel = viewModel,
+                slot = AccessoryPieceSlot.CAPE
+            )
+        }
+        BuildEquipmentSlot.BAG -> {
+            AccessorySelectionContent(
+                state = state,
+                viewModel = viewModel,
+                slot = AccessoryPieceSlot.BAG
+            )
+        }
+        BuildEquipmentSlot.MOUNT -> {
+            AccessorySelectionContent(
+                state = state,
+                viewModel = viewModel,
+                slot = AccessoryPieceSlot.MOUNT
+            )
+        }
+        null -> {
+            Text(
+                text = "Tap an equipment slot to choose a replacement.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
