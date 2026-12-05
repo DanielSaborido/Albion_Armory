@@ -66,8 +66,8 @@ fun CategoryData.getAccessorySlot(): AccessoryPieceSlot? {
 
 @Composable
 fun AccessorySelectionContent(
-    state: NewBuildUiState,
-    viewModel: NewBuildViewModel,
+    state: BuildUiState,
+    viewModel: BuildViewModel,
     slot: AccessoryPieceSlot? = null
 ) {
     LaunchedEffect(Unit) {

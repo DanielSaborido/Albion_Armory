@@ -73,8 +73,8 @@ fun SubcategoryData.getEquipmentSlot(): ArmorPieceSlot? {
 
 @Composable
 fun ArmorSelectionContent(
-    state: NewBuildUiState,
-    viewModel: NewBuildViewModel,
+    state: BuildUiState,
+    viewModel: BuildViewModel,
     slot: ArmorPieceSlot? = null
 ) {
     LaunchedEffect(Unit) {

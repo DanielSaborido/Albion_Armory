@@ -1,7 +1,6 @@
 package com.example.albionarmory.ui.screens
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,7 +48,7 @@ enum class BuildEquipmentSlot {
 @Composable
 fun UpdateScreen(
     build: BuildEntity,
-    viewModel: NewBuildViewModel,
+    viewModel: BuildViewModel,
     buildRepository: BuildRepository,
     onBack: () -> Unit,
     onUpdated: () -> Unit

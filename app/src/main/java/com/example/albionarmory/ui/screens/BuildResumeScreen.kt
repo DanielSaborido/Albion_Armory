@@ -42,7 +42,7 @@ import com.example.albionarmory.data.remote.WeaponData
 
 @Composable
 fun BuildResumeScreen(
-    viewModel: NewBuildViewModel,
+    viewModel: BuildViewModel,
     onBack: () -> Unit,
     onConfirm: () -> Unit
 ) {

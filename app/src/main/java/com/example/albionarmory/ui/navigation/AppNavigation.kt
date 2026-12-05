@@ -1,6 +1,5 @@
 package com.example.albionarmory.ui.navigation
 
-import android.R.attr.type
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,7 +28,7 @@ import com.example.albionarmory.ui.screens.BuildResumeScreen
 import com.example.albionarmory.ui.screens.HomeScreen
 import com.example.albionarmory.ui.screens.HomeViewModel
 import com.example.albionarmory.ui.screens.NewBuildRoute
-import com.example.albionarmory.ui.screens.NewBuildViewModel
+import com.example.albionarmory.ui.screens.BuildViewModel
 import com.example.albionarmory.ui.screens.UpdateScreen
 import com.example.albionarmory.ui.screens.toBuildSummary
 
@@ -93,12 +92,12 @@ fun AppNavigation(
                 navController.getBackStackEntry(AppRoutes.NEW_BUILD)
             }
             val factory = remember {
-                NewBuildViewModel.Factory(
+                BuildViewModel.Factory(
                     repository = AlbionRepository(AlbionApiClient.api),
                     buildRepository = buildRepository
                 )
             }
-            val viewModel: NewBuildViewModel = viewModel(
+            val viewModel: BuildViewModel = viewModel(
                 viewModelStoreOwner = buildEntry,
                 factory = factory
             )
@@ -141,12 +140,12 @@ fun AppNavigation(
                 }
             }
             val updateFactory = remember {
-                NewBuildViewModel.Factory(
+                BuildViewModel.Factory(
                     repository = AlbionRepository(AlbionApiClient.api),
                     buildRepository = buildRepository
                 )
             }
-            val updateViewModel: NewBuildViewModel = viewModel(
+            val updateViewModel: BuildViewModel = viewModel(
                 factory = updateFactory
             )
             if (build == null) {

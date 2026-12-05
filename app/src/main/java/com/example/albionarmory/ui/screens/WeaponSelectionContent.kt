@@ -41,8 +41,8 @@ import kotlin.collections.forEach
 
 @Composable
 fun WeaponSelectionContent(
-    state: NewBuildUiState,
-    viewModel: NewBuildViewModel,
+    state: BuildUiState,
+    viewModel: BuildViewModel,
     edit: Boolean = false
 ) {
     when {
