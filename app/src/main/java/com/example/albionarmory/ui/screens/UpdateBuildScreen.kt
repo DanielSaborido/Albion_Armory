@@ -1,12 +1,9 @@
 package com.example.albionarmory.ui.screens
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,8 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedButton
@@ -29,10 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.example.albionarmory.data.local.entity.BuildEntity
 import com.example.albionarmory.data.repository.BuildRepository
 import com.example.albionarmory.ui.components.AccessoryPieceSlot
@@ -255,8 +247,6 @@ fun UpdateScreen(
                             Text(if (isSaving) "Saving..." else "Save Changes")
                         }
                     }
-
-                    // Right pane: equipment lists (70%).
                     Column(
                         modifier = Modifier
                             .weight(0.7f)
@@ -268,7 +258,6 @@ fun UpdateScreen(
                             text = "Select equipment to change",
                             style = MaterialTheme.typography.titleMedium
                         )
-
                         UpdateEquipmentPicker(
                             selectedSlot = selectedSlot,
                             state = state,
@@ -277,7 +266,6 @@ fun UpdateScreen(
                     }
                 }
             } else {
-                // Portrait layout: keep the original vertical arrangement.
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -356,8 +344,7 @@ private fun UpdateEquipmentPicker(
         BuildEquipmentSlot.WEAPON -> {
             WeaponSelectionContent(
                 state = state,
-                viewModel = viewModel,
-                edit = true
+                viewModel = viewModel
             )
         }
         BuildEquipmentSlot.HELMET -> {

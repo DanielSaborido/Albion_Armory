@@ -5,15 +5,11 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
@@ -39,18 +35,19 @@ import com.example.albionarmory.data.remote.SubcategoryData
 import com.example.albionarmory.data.remote.WeaponData
 import com.example.albionarmory.ui.screens.BuildUiState
 import com.example.albionarmory.ui.screens.BuildViewModel
-import kotlin.collections.forEach
 
 @Composable
 fun WeaponSelectionContent(
     state: BuildUiState,
-    viewModel: BuildViewModel,
-    edit: Boolean = false
+    viewModel: BuildViewModel
 ) {
     when {
         state.isLoadingCategories -> {
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .wrapContentHeight()
+                    .padding(24.dp),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
@@ -64,7 +61,7 @@ fun WeaponSelectionContent(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = state.categoriesError ?: "Unknown error",
+                    text = state.categoriesError,
                     color = MaterialTheme.colorScheme.error
                 )
 
@@ -76,61 +73,31 @@ fun WeaponSelectionContent(
             }
         }
         else -> {
-            if (!edit) {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    item {
-                        Text(
-                            text = "Select a weapon to see its variants",
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                    }
-                    items(
-                        items = state.categories,
-                        key = { it.id }
-                    ) { category ->
-                        WeaponCategoryCard(
-                            category = category,
-                            selectedCategoryId = state.selectedCategoryId,
-                            selectedSubcategoryId = state.selectedSubcategoryId,
-                            weapons = state.weapons,
-                            isLoadingWeapons = state.isLoadingWeapons,
-                            weaponsError = state.weaponsError,
-                            selectedWeaponId = state.selectedWeaponId,
-                            spellGroups = state.spellGroups,
-                            isLoadingSpells = state.isLoadingSpells,
-                            spellsError = state.spellsError,
-                            onFamilySelected = viewModel::selectFamily,
-                            onWeaponSelected = viewModel::selectWeapon
-                        )
-                    }
-                }
-            } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight(),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    state.categories.forEach { category ->
-                        WeaponCategoryCard(
-                            category = category,
-                            selectedCategoryId = state.selectedCategoryId,
-                            selectedSubcategoryId = state.selectedSubcategoryId,
-                            weapons = state.weapons,
-                            isLoadingWeapons = state.isLoadingWeapons,
-                            weaponsError = state.weaponsError,
-                            selectedWeaponId = state.selectedWeaponId,
-                            spellGroups = state.spellGroups,
-                            isLoadingSpells = state.isLoadingSpells,
-                            spellsError = state.spellsError,
-                            onFamilySelected = viewModel::selectFamily,
-                            onWeaponSelected = viewModel::selectWeapon
-                        )
-                    }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .wrapContentHeight(),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text(
+                    text = "Select a weapon to see its variants",
+                    style = MaterialTheme.typography.titleLarge
+                )
+                state.categories.forEach { category ->
+                    WeaponCategoryCard(
+                        category = category,
+                        selectedCategoryId = state.selectedCategoryId,
+                        selectedSubcategoryId = state.selectedSubcategoryId,
+                        weapons = state.weapons,
+                        isLoadingWeapons = state.isLoadingWeapons,
+                        weaponsError = state.weaponsError,
+                        selectedWeaponId = state.selectedWeaponId,
+                        spellGroups = state.spellGroups,
+                        isLoadingSpells = state.isLoadingSpells,
+                        spellsError = state.spellsError,
+                        onFamilySelected = viewModel::selectFamily,
+                        onWeaponSelected = viewModel::selectWeapon
+                    )
                 }
             }
         }
@@ -192,7 +159,7 @@ private fun WeaponCategoryCard(
                     }
                     weaponsError != null -> {
                         Text(
-                            text = weaponsError?: "Unknown error",
+                            text = weaponsError,
                             color = MaterialTheme.colorScheme.error
                         )
                     }
@@ -224,7 +191,7 @@ private fun WeaponCategoryCard(
                                         }
                                         spellsError != null -> {
                                             Text(
-                                                text = spellsError?: "Unknown error",
+                                                text = spellsError,
                                                 color = MaterialTheme.colorScheme.error
                                             )
                                         }
