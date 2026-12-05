@@ -541,12 +541,10 @@ private fun AccessorySpellPanel(
 private fun AccessoryStatsPanel(
     accessoryStats: List<AccessoryStatsData>
 ) {
-    val normalStats = accessoryStats
-        .firstOrNull { it.enchantment == 0 }
+    val firstStats = accessoryStats
+        .firstOrNull()
         ?.stats
-        ?.firstOrNull {
-            it.quality.equals("Normal", ignoreCase = true)
-        }
+        ?.firstOrNull()
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -560,10 +558,10 @@ private fun AccessoryStatsPanel(
                 text = "Mount Stats",
                 style = MaterialTheme.typography.titleMedium
             )
-            if (normalStats == null) {
-                Text("No Normal quality stats available.")
+            if (firstStats == null) {
+                Text("No stats available.")
             } else {
-                normalStats.stats.forEach { stat ->
+                firstStats.stats.forEach { stat ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween

@@ -67,7 +67,7 @@ fun BuildResumeScreen(
                 Text("Back", modifier = Modifier.padding(8.dp))
             }
             Text(
-                text = "Review Build",
+                text = if (readOnly) { "Build Data" } else { "Review Build" },
                 style = MaterialTheme.typography.headlineSmall
             )
         }
@@ -416,26 +416,22 @@ private fun SpellGroupsContent(spellGroups: List<SpellGroupData>) {
 }
 
 @Composable
-private fun MountStatsContent(stats: List<AccessoryStatsData>) {
+private fun MountStatsContent(hoseStats: List<AccessoryStatsData>) {
+    val firstStats = hoseStats
+        .firstOrNull()
+        ?.stats
+        ?.firstOrNull()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        stats.forEach { enchantment ->
-            Text(
-                text = "Enchantment ${enchantment.enchantment}",
-                style = MaterialTheme.typography.titleSmall
-            )
-            enchantment.stats.forEach { quality ->
-                Text(
-                    text = quality.quality,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                quality.stats.forEach { stat ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(stat.name)
-                        Text(stat.value)
-                    }
+        if (firstStats == null) {
+            Text("No stats available.")
+        } else {
+            firstStats.stats.forEach { stat ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(stat.name)
+                    Text(stat.value)
                 }
             }
         }
