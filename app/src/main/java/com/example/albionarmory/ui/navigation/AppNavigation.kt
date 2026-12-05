@@ -37,6 +37,7 @@ object AppRoutes {
     const val NEW_BUILD = "new_build"
     const val RESUME = "resume"
     const val UPDATE = "update"
+    const val BUILD_DETAILS = "build_details"
 }
 
 @Composable
@@ -74,6 +75,9 @@ fun AppNavigation(
                 },
                 onDeleteBuild = { buildId ->
                     homeViewModel.deleteBuild(buildId)
+                },
+                onShowBuildDetails = { build ->
+                    navController.navigate("${AppRoutes.BUILD_DETAILS}/${build.id}")
                 }
             )
         }
@@ -166,6 +170,58 @@ fun AppNavigation(
                     onUpdated = {
                         navController.popBackStack()
                     }
+                )
+            }
+        }
+        composable(
+            route = "${AppRoutes.BUILD_DETAILS}/{buildId}",
+            arguments = listOf(
+                navArgument("buildId") {
+                    type = NavType.LongType
+                }
+            )
+        ) { backStackEntry ->
+            val buildId = backStackEntry.arguments?.getLong("buildId")
+            val detailsFactory = remember {
+                BuildViewModel.Factory(
+                    repository = AlbionRepository(AlbionApiClient.api),
+                    buildRepository = buildRepository
+                )
+            }
+            val detailsViewModel: BuildViewModel = viewModel(
+                viewModelStoreOwner = backStackEntry,
+                factory = detailsFactory
+            )
+            val state by detailsViewModel.uiState.collectAsState()
+            LaunchedEffect(buildId) {
+                if (buildId != null) {
+                    detailsViewModel.loadSavedBuild(buildId)
+                }
+            }
+            if (state.isLoadingSavedBuild) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            } else if (state.savedBuildError != null) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    androidx.compose.material3.Text(
+                        text = state.savedBuildError ?: "Could not load build."
+                    )
+                }
+            } else {
+                BuildResumeScreen(
+                    viewModel = detailsViewModel,
+                    onBack = {
+                        navController.popBackStack()
+                    },
+                    onConfirm = { },
+                    readOnly = true
                 )
             }
         }

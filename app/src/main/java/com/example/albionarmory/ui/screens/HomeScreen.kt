@@ -20,18 +20,25 @@ import coil.compose.AsyncImage
 data class BuildSummary(
     val id: Long,
     val name: String,
+    val weaponId: Int?,
     val weaponName: String?,
     val weaponIcon: String?,
+    val helmetId: Int?,
     val helmetName: String?,
     val helmetIcon: String?,
+    val chestId: Int?,
     val chestName: String?,
     val chestIcon: String?,
+    val bootsId: Int?,
     val bootsName: String?,
     val bootsIcon: String?,
+    val capeId: Int?,
     val capeName: String?,
     val capeIcon: String?,
+    val bagId: Int?,
     val bagName: String?,
     val bagIcon: String?,
+    val mountId: Int?,
     val mountName: String?,
     val mountIcon: String?
 )
@@ -41,7 +48,8 @@ fun HomeScreen(
     builds: List<BuildSummary> = emptyList(),
     onCreateBuild: () -> Unit,
     onBuildClick: (BuildSummary) -> Unit = {},
-    onDeleteBuild: (Long) -> Unit = {}
+    onDeleteBuild: (Long) -> Unit = {},
+    onShowBuildDetails: (BuildSummary) -> Unit = {}
 ) {
     var expandedBuildId by remember {
         mutableStateOf<Long?>(null)
@@ -160,46 +168,62 @@ fun HomeScreen(
                             }
                             if (isExpanded) {
                                 HorizontalDivider(Modifier.padding(vertical = 12.dp))
-                                Text(
-                                    text = "Equipment",
-                                    style = MaterialTheme.typography.titleSmall
-                                )
-                                Spacer(Modifier.height(8.dp))
-                                EquipmentPreviewItem(
-                                    "Weapon",
-                                    build.weaponName,
-                                    build.weaponIcon
-                                )
-                                EquipmentPreviewItem(
-                                    "Helmet",
-                                    build.helmetName,
-                                    build.helmetIcon
-                                )
-                                EquipmentPreviewItem(
-                                    "Chest",
-                                    build.chestName,
-                                    build.chestIcon
-                                )
-                                EquipmentPreviewItem(
-                                    "Boots",
-                                    build.bootsName,
-                                    build.bootsIcon
-                                )
-                                EquipmentPreviewItem(
-                                    "Cape",
-                                    build.capeName,
-                                    build.capeIcon
-                                )
-                                EquipmentPreviewItem(
-                                    "Bag",
-                                    build.bagName,
-                                    build.bagIcon
-                                )
-                                EquipmentPreviewItem(
-                                    "Mount",
-                                    build.mountName,
-                                    build.mountIcon
-                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalAlignment = Alignment.Top
+                                ) {
+                                    Column(
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text(
+                                            text = "Equipment",
+                                            style = MaterialTheme.typography.titleSmall
+                                        )
+                                        Spacer(Modifier.height(8.dp))
+                                        EquipmentPreviewItem(
+                                            "Weapon",
+                                            build.weaponName,
+                                            build.weaponIcon
+                                        )
+                                        EquipmentPreviewItem(
+                                            "Helmet",
+                                            build.helmetName,
+                                            build.helmetIcon
+                                        )
+                                        EquipmentPreviewItem(
+                                            "Chest",
+                                            build.chestName,
+                                            build.chestIcon
+                                        )
+                                        EquipmentPreviewItem(
+                                            "Boots",
+                                            build.bootsName,
+                                            build.bootsIcon
+                                        )
+                                        EquipmentPreviewItem(
+                                            "Cape",
+                                            build.capeName,
+                                            build.capeIcon
+                                        )
+                                        EquipmentPreviewItem(
+                                            "Bag",
+                                            build.bagName,
+                                            build.bagIcon
+                                        )
+                                        EquipmentPreviewItem(
+                                            "Mount",
+                                            build.mountName,
+                                            build.mountIcon
+                                        )
+                                    }
+                                    Button(
+                                        onClick = { onShowBuildDetails(build) },
+                                        modifier = Modifier.padding(top = 24.dp)
+                                    ) {
+                                        Text("Show build details")
+                                    }
+                                }
                             }
                         }
                     }

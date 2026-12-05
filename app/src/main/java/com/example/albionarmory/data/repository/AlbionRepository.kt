@@ -20,6 +20,9 @@ class AlbionRepository(
     suspend fun getArmorCategories(): List<CategoryData> {
         return api.getCategories("armor").data
     }
+    suspend fun getAccessoryCategories(): List<CategoryData> {
+        return api.getCategories("accessory").data
+    }
 
     // WEAPONS
     suspend fun getWeapons(
@@ -32,6 +35,9 @@ class AlbionRepository(
             subcategoryId = subcategoryId,
             tier = tier
         ).data
+    }
+    suspend fun getWeaponById(weaponId: Int): WeaponData? {
+        return getWeapons().firstOrNull { it.id == weaponId }
     }
     suspend fun getT4Weapons(subcategoryId: Int): List<WeaponData> {
         return getWeapons(
@@ -58,6 +64,9 @@ class AlbionRepository(
             tier = tier
         ).data
     }
+    suspend fun getArmorById(armorId: Int): ArmorData? {
+        return getArmors().firstOrNull { it.id == armorId }
+    }
     suspend fun getT4Armors(subcategoryId: Int): List<ArmorData> {
         return getArmors(
             subcategoryId = subcategoryId,
@@ -72,9 +81,6 @@ class AlbionRepository(
     }
 
     //ACCESORIES
-    suspend fun getAccessoryCategories(): List<CategoryData> {
-        return api.getCategories("accessory").data
-    }
     suspend fun getAccessories(
         categoryId: Int? = null,
         subcategoryId: Int? = null,
@@ -85,6 +91,9 @@ class AlbionRepository(
             subcategoryId = subcategoryId,
             tier = tier
         ).data
+    }
+    suspend fun getAccessoryById(accessoryId: Int): AccessoryData? {
+        return getAccessories().firstOrNull { it.id == accessoryId }
     }
     suspend fun getAccessorySpells(accessoryId: Int): List<SpellGroupData> {
         return api.getAccessorySpells(accessoryId).data

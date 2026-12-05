@@ -1027,18 +1027,25 @@ class BuildViewModel(
                     .find { it.id == state.selectedWeaponId }
                 val build = BuildEntity(
                     firstHand = selectedWeapon?.name,
+                    firstHandId = selectedWeapon?.id,
                     firstHandIcon = selectedWeapon?.icon,
                     head = state.selectedHelmet?.name,
+                    headId = state.selectedHelmet?.id,
                     headIcon = state.selectedHelmet?.icon,
                     chest = state.selectedChest?.name,
+                    chestId = state.selectedChest?.id,
                     chestIcon = state.selectedChest?.icon,
                     boots = state.selectedBoots?.name,
+                    bootsId = state.selectedBoots?.id,
                     bootsIcon = state.selectedBoots?.icon,
                     cape = state.selectedCape?.name,
+                    capeId = state.selectedCape?.id,
                     capeIcon = state.selectedCape?.icon,
                     bag = state.selectedBag?.name,
+                    bagId = state.selectedBag?.id,
                     bagIcon = state.selectedBag?.icon,
                     mount = state.selectedMount?.name,
+                    mountId = state.selectedMount?.id,
                     mountIcon = state.selectedMount?.icon
                 )
                 val buildId = buildRepository.saveBuild(build)
@@ -1054,6 +1061,63 @@ class BuildViewModel(
                     it.copy(
                         isSavingBuild = false,
                         saveBuildError = e.message ?: "Failed to save build"
+                    )
+                }
+            }
+        }
+    }
+
+    fun loadSavedBuild(buildId: Long) {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isLoadingSavedBuild = true,
+                    savedBuildError = null
+                )
+            }
+            try {
+                val build = buildRepository.getBuildById(buildId)
+                if (build == null) {
+                    _uiState.update {
+                        it.copy(
+                            isLoadingSavedBuild = false,
+                            savedBuildError = "Build not found."
+                        )
+                    }
+                    return@launch
+                }
+                val weapon = build.firstHandId?.let { repository.getWeaponById(it) }
+                val helmet = build.headId?.let { repository.getArmorById(it) }
+                val chest = build.chestId?.let { repository.getArmorById(it) }
+                val boots = build.bootsId?.let { repository.getArmorById(it) }
+                val cape = build.capeId?.let { repository.getAccessoryById(it) }
+                val bag = build.bagId?.let { repository.getAccessoryById(it) }
+                val mount = build.mountId?.let { repository.getAccessoryById(it) }
+
+                _uiState.update {
+                    it.copy(
+                        weapons = listOfNotNull(weapon),
+                        armors = listOfNotNull(helmet, chest, boots),
+                        accessories = listOfNotNull(cape, bag, mount)
+                    )
+                }
+
+                weapon?.let { selectWeapon(it) }
+                helmet?.let { selectArmor(it) }
+                chest?.let { selectArmor(it) }
+                boots?.let { selectArmor(it) }
+                cape?.let { selectAccessory(it) }
+                bag?.let { selectAccessory(it) }
+                mount?.let { selectAccessory(it) }
+
+                _uiState.update {
+                    it.copy(isLoadingSavedBuild = false)
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoadingSavedBuild = false,
+                        savedBuildError = e.message ?: "Could not load saved build."
                     )
                 }
             }

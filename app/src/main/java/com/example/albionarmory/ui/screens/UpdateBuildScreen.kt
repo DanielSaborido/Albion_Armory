@@ -91,6 +91,7 @@ fun UpdateScreen(
                 if (weapon != null) {
                     updatedBuild.copy(
                         firstHand = weapon.name,
+                        firstHandId = weapon.id,
                         firstHandIcon = weapon.icon
                     )
                 } else updatedBuild
@@ -99,6 +100,7 @@ fun UpdateScreen(
                 state.selectedHelmet?.let {
                     updatedBuild.copy(
                         head = it.name,
+                        headId = it.id,
                         headIcon = it.icon
                     )
                 } ?: updatedBuild
@@ -107,6 +109,7 @@ fun UpdateScreen(
                 state.selectedChest?.let {
                     updatedBuild.copy(
                         chest = it.name,
+                        chestId = it.id,
                         chestIcon = it.icon
                     )
                 } ?: updatedBuild
@@ -115,6 +118,7 @@ fun UpdateScreen(
                 state.selectedBoots?.let {
                     updatedBuild.copy(
                         boots = it.name,
+                        bootsId = it.id,
                         bootsIcon = it.icon
                     )
                 } ?: updatedBuild
@@ -123,6 +127,7 @@ fun UpdateScreen(
                 state.selectedCape?.let {
                     updatedBuild.copy(
                         cape = it.name,
+                        capeId = it.id,
                         capeIcon = it.icon
                     )
                 } ?: updatedBuild
@@ -131,6 +136,7 @@ fun UpdateScreen(
                 state.selectedBag?.let {
                     updatedBuild.copy(
                         bag = it.name,
+                        bagId = it.id,
                         bagIcon = it.icon
                     )
                 } ?: updatedBuild
@@ -139,6 +145,7 @@ fun UpdateScreen(
                 state.selectedMount?.let {
                     updatedBuild.copy(
                         mount = it.name,
+                        mountId = it.id,
                         mountIcon = it.icon
                     )
                 } ?: updatedBuild

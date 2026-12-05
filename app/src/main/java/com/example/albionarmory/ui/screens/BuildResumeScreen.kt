@@ -44,7 +44,8 @@ import com.example.albionarmory.ui.components.EquipmentGridItem
 fun BuildResumeScreen(
     viewModel: BuildViewModel,
     onBack: () -> Unit,
-    onConfirm: () -> Unit
+    onConfirm: () -> Unit,
+    readOnly: Boolean = false
 ) {
     val state by viewModel.uiState.collectAsState()
     val selectedWeapon = state.weapons.firstOrNull {
@@ -119,12 +120,13 @@ fun BuildResumeScreen(
                                 EquipmentGridItem(it.name, it.icon)
                             }
                         )
-
-                        Button(
-                            onClick = onConfirm,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("Confirm Build")
+                        if (!readOnly) {
+                            Button(
+                                onClick = onConfirm,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Confirm Build")
+                            }
                         }
                     }
                     Column(
@@ -180,11 +182,13 @@ fun BuildResumeScreen(
                         state = state,
                         weaponName = selectedWeapon?.name
                     )
-                    Button(
-                        onClick = onConfirm,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Confirm Build")
+                    if (!readOnly) {
+                        Button(
+                            onClick = onConfirm,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Confirm Build")
+                        }
                     }
                 }
             }
@@ -197,14 +201,9 @@ private fun ResumeDetailsContent(
     state: BuildUiState,
     weaponName: String?
 ) {
-    Text(
-        text = "Equipment bonuses",
-        style = MaterialTheme.typography.titleLarge
-    )
     CombinedBonusesSection(bonuses = state.combinedBonuses)
-
     Text(
-        text = "Item details",
+        text = "Item Spells",
         style = MaterialTheme.typography.titleLarge
     )
     EquipmentDetailSection(
@@ -268,7 +267,7 @@ fun CombinedBonusesSection(
             .padding(vertical = 8.dp)
     ) {
         Text(
-            text = "Combined Equipment Bonuses",
+            text = "Equipment Stats",
             style = MaterialTheme.typography.titleLarge
         )
         Spacer(modifier = Modifier.height(12.dp))

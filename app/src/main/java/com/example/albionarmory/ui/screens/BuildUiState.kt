@@ -131,5 +131,8 @@ data class BuildUiState(
     // DATABASE
     val isSavingBuild: Boolean = false,
     val saveBuildError: String? = null,
-    val savedBuildId: Long? = null
+    val savedBuildId: Long? = null,
+
+    val isLoadingSavedBuild: Boolean = false,
+    val savedBuildError: String? = null
 )
