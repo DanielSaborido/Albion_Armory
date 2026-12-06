@@ -51,9 +51,11 @@ fun HomeScreen(
     onDeleteBuild: (Long) -> Unit = {},
     onShowBuildDetails: (BuildSummary) -> Unit = {}
 ) {
-    var expandedBuildId by remember {
-        mutableStateOf<Long?>(null)
-    }
+    var expandedBuildId by remember { mutableStateOf<Long?>(null) }
+    var selectionMode by remember { mutableStateOf(false) }
+    var selectedBuildIds by remember { mutableStateOf(setOf<Long>()) }
+    var pendingDeleteIds by remember { mutableStateOf<List<Long>?>(null) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -64,20 +66,119 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "My Builds",
-                style = MaterialTheme.typography.headlineMedium
-            )
-            FilledTonalButton(onClick = onCreateBuild) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = null
+            Column {
+                Text(
+                    text = "My Builds",
+                    style = MaterialTheme.typography.headlineMedium
                 )
-                Spacer(Modifier.width(6.dp))
-                Text("New build")
+                Text(
+                    text = "${builds.size} saved builds",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (builds.isNotEmpty()) {
+                    TextButton(
+                        onClick = {
+                            selectionMode = !selectionMode
+                            selectedBuildIds = emptySet()
+                        }
+                    ) {
+                        Text(if (selectionMode) "Cancel" else "Select")
+                    }
+                }
+                FilledTonalButton(onClick = onCreateBuild) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = null
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text("New build")
+                }
             }
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(16.dp))
+        if (selectionMode && builds.isNotEmpty()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                )
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "${selectedBuildIds.size} selected",
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextButton(
+                            onClick = {
+                                selectedBuildIds =
+                                    if (selectedBuildIds.size == builds.size) {
+                                        emptySet()
+                                    } else {
+                                        builds.map { it.id }.toSet()
+                                    }
+                            }
+                        ) {
+                            Text(
+                                if (selectedBuildIds.size == builds.size) {
+                                    "Deselect all"
+                                } else {
+                                    "Select all"
+                                }
+                            )
+                        }
+                        TextButton(
+                            onClick = {
+                                pendingDeleteIds = builds.map { it.id }
+                            }
+                        ) {
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                "Delete all",
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                        Button(
+                            enabled = selectedBuildIds.isNotEmpty(),
+                            onClick = {
+                                pendingDeleteIds = selectedBuildIds.toList()
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.error
+                            )
+                        ) {
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = null
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text("Delete selected")
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
         if (builds.isEmpty()) {
             Box(
                 modifier = Modifier
@@ -98,10 +199,7 @@ fun HomeScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Button(onClick = onCreateBuild) {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = null
-                        )
+                        Icon(Icons.Default.Add, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text("Create build")
                     }
@@ -109,6 +207,7 @@ fun HomeScreen(
             }
         } else {
             LazyColumn(
+                modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(
@@ -116,19 +215,51 @@ fun HomeScreen(
                     key = { it.id }
                 ) { build ->
                     val isExpanded = expandedBuildId == build.id
-                    Card(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(16.dp)) {
+                    val isSelected = build.id in selectedBuildIds
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isSelected) {
+                                MaterialTheme.colorScheme.secondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surface
+                            }
+                        ),
+                        elevation = CardDefaults.cardElevation(
+                            defaultElevation = 2.dp
+                        )
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp)
+                        ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column(Modifier.weight(1f)) {
+                                if (selectionMode) {
+                                    Checkbox(
+                                        checked = isSelected,
+                                        onCheckedChange = { checked ->
+                                            selectedBuildIds =
+                                                if (checked) {
+                                                    selectedBuildIds + build.id
+                                                } else {
+                                                    selectedBuildIds - build.id
+                                                }
+                                        }
+                                    )
+                                }
+                                Column(
+                                    modifier = Modifier.weight(1f)
+                                ) {
                                     Text(
                                         text = build.name,
                                         style = MaterialTheme.typography.titleMedium
                                     )
                                     Text(
-                                        text = build.weaponName?: "No weapon selected",
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        text = build.weaponName
+                                            ?: "No weapon selected",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodySmall
                                     )
                                 }
                                 IconButton(
@@ -138,91 +269,82 @@ fun HomeScreen(
                                     }
                                 ) {
                                     Icon(
-                                        imageVector = if (isExpanded) Icons.Default.VisibilityOff
-                                        else Icons.Default.Visibility,
+                                        imageVector = if (isExpanded) {
+                                            Icons.Default.VisibilityOff
+                                        } else {
+                                            Icons.Default.Visibility
+                                        },
                                         contentDescription = "Show or hide build"
                                     )
                                 }
-                                IconButton(
-                                    onClick = {
-                                        onBuildClick(build)
+                                if (!selectionMode) {
+                                    IconButton(
+                                        onClick = {
+                                            onBuildClick(build)
+                                        }
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Edit,
+                                            contentDescription = "Edit build"
+                                        )
                                     }
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Edit,
-                                        contentDescription = "Edit build"
-                                    )
-                                }
-                                IconButton(
-                                    onClick = {
-                                        onDeleteBuild(build.id)
-                                        if (isExpanded) expandedBuildId = null
+                                    IconButton(
+                                        onClick = {
+                                            pendingDeleteIds = listOf(build.id)
+                                        }
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Delete,
+                                            contentDescription = "Delete build",
+                                            tint = MaterialTheme.colorScheme.error
+                                        )
                                     }
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Delete,
-                                        contentDescription = "Delete build",
-                                        tint = MaterialTheme.colorScheme.error
-                                    )
                                 }
                             }
                             if (isExpanded) {
-                                HorizontalDivider(Modifier.padding(vertical = 12.dp))
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    verticalAlignment = Alignment.Top
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(vertical = 12.dp)
+                                )
+                                Text(
+                                    text = "Equipment loadout",
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                                Spacer(Modifier.height(12.dp))
+                                val equipment = listOf(
+                                    Triple("Weapon", build.weaponName, build.weaponIcon),
+                                    Triple("Helmet", build.helmetName, build.helmetIcon),
+                                    Triple("Chest", build.chestName, build.chestIcon),
+                                    Triple("Boots", build.bootsName, build.bootsIcon),
+                                    Triple("Cape", build.capeName, build.capeIcon),
+                                    Triple("Bag", build.bagName, build.bagIcon),
+                                    Triple("Mount", build.mountName, build.mountIcon)
+                                )
+                                equipment.chunked(2).forEach { pair ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        pair.forEach { item ->
+                                            EquipmentPreviewItem(
+                                                slot = item.first,
+                                                itemName = item.second,
+                                                iconUrl = item.third,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                        }
+                                        if (pair.size == 1) {
+                                            Spacer(Modifier.weight(1f))
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.height(12.dp))
+                                OutlinedButton(
+                                    onClick = {
+                                        onShowBuildDetails(build)
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Column(
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        Text(
-                                            text = "Equipment",
-                                            style = MaterialTheme.typography.titleSmall
-                                        )
-                                        Spacer(Modifier.height(8.dp))
-                                        EquipmentPreviewItem(
-                                            "Weapon",
-                                            build.weaponName,
-                                            build.weaponIcon
-                                        )
-                                        EquipmentPreviewItem(
-                                            "Helmet",
-                                            build.helmetName,
-                                            build.helmetIcon
-                                        )
-                                        EquipmentPreviewItem(
-                                            "Chest",
-                                            build.chestName,
-                                            build.chestIcon
-                                        )
-                                        EquipmentPreviewItem(
-                                            "Boots",
-                                            build.bootsName,
-                                            build.bootsIcon
-                                        )
-                                        EquipmentPreviewItem(
-                                            "Cape",
-                                            build.capeName,
-                                            build.capeIcon
-                                        )
-                                        EquipmentPreviewItem(
-                                            "Bag",
-                                            build.bagName,
-                                            build.bagIcon
-                                        )
-                                        EquipmentPreviewItem(
-                                            "Mount",
-                                            build.mountName,
-                                            build.mountIcon
-                                        )
-                                    }
-                                    Button(
-                                        onClick = { onShowBuildDetails(build) },
-                                        modifier = Modifier.padding(top = 24.dp)
-                                    ) {
-                                        Text("Show build details")
-                                    }
+                                    Text("Show build details")
                                 }
                             }
                         }
@@ -231,40 +353,93 @@ fun HomeScreen(
             }
         }
     }
+
+    pendingDeleteIds?.let { ids ->
+        AlertDialog(
+            onDismissRequest = {
+                pendingDeleteIds = null
+            },
+            title = {
+                Text(
+                    if (ids.size == builds.size) {
+                        "Delete all builds?"
+                    } else {
+                        "Delete builds?"
+                    }
+                )
+            },
+            text = {
+                Text(
+                    if (ids.size == 1) {
+                        "Are you sure you want to delete this build? This action cannot be undone."
+                    } else {
+                        "Are you sure you want to delete ${ids.size} builds? This action cannot be undone."
+                    }
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        ids.forEach(onDeleteBuild)
+                        selectedBuildIds = emptySet()
+                        pendingDeleteIds = null
+                        expandedBuildId = null
+                        selectionMode = false
+                    }
+                ) {
+                    Text(
+                        "Delete",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        pendingDeleteIds = null
+                    }
+                ) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 }
 
 @Composable
 private fun EquipmentPreviewItem(
     slot: String,
     itemName: String?,
-    iconUrl: String?
+    iconUrl: String?,
+    modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 5.dp),
+        modifier = modifier.padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (!iconUrl.isNullOrBlank()) {
             AsyncImage(
                 model = iconUrl,
                 contentDescription = itemName,
-                modifier = Modifier.size(44.dp),
+                modifier = Modifier.size(40.dp),
                 contentScale = ContentScale.Fit
             )
         } else {
-            Spacer(Modifier.size(44.dp))
+            Spacer(Modifier.size(40.dp))
         }
-        Spacer(Modifier.width(12.dp))
-        Column {
+        Spacer(Modifier.width(8.dp))
+        Column(
+            modifier = Modifier.weight(1f)
+        ) {
             Text(
-                slot,
-                style = MaterialTheme.typography.labelMedium,
+                text = slot,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                itemName ?: "Not selected",
-                style = MaterialTheme.typography.bodyMedium
+                text = itemName ?: "Not selected",
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 2
             )
         }
     }
