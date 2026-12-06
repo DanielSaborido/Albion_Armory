@@ -37,6 +37,7 @@ import coil.compose.AsyncImage
 import com.example.albionarmory.data.remote.AccessoryStatsData
 import com.example.albionarmory.data.remote.EquipmentBonus
 import com.example.albionarmory.data.remote.SpellGroupData
+import com.example.albionarmory.data.remote.WeaponStatsData
 import com.example.albionarmory.ui.components.EquipmentGrid
 import com.example.albionarmory.ui.components.EquipmentGridItem
 
@@ -48,9 +49,6 @@ fun BuildResumeScreen(
     readOnly: Boolean = false
 ) {
     val state by viewModel.uiState.collectAsState()
-    val selectedWeapon = state.weapons.firstOrNull {
-        it.id == state.selectedWeaponId
-    }
 
     Column(
         modifier = Modifier
@@ -94,31 +92,15 @@ fun BuildResumeScreen(
                             text = "Equipment",
                             style = MaterialTheme.typography.titleLarge
                         )
-
                         EquipmentGrid(
-                            bag = state.selectedBag?.let {
-                                EquipmentGridItem(it.name, it.icon)
-                            },
-                            helmet = state.selectedHelmet?.let {
-                                EquipmentGridItem(it.name, it.icon)
-                            },
-                            cape = state.selectedCape?.let {
-                                EquipmentGridItem(it.name, it.icon)
-                            },
-                            weapon = state.weapons.firstOrNull {
-                                it.id == state.selectedWeaponId
-                            }?.let {
-                                EquipmentGridItem(it.name, it.icon)
-                            },
-                            chest = state.selectedChest?.let {
-                                EquipmentGridItem(it.name, it.icon)
-                            },
-                            boots = state.selectedBoots?.let {
-                                EquipmentGridItem(it.name, it.icon)
-                            },
-                            mount = state.selectedMount?.let {
-                                EquipmentGridItem(it.name, it.icon)
-                            }
+                            bag = state.selectedBag?.let { EquipmentGridItem(it.name, it.icon) },
+                            helmet = state.selectedHelmet?.let { EquipmentGridItem(it.name, it.icon) },
+                            cape = state.selectedCape?.let { EquipmentGridItem(it.name, it.icon) },
+                            weapon = state.selectedWeapon?.let { EquipmentGridItem(it.name, it.icon) },
+                            offWeapon = state.selectedOffWeapon?.let { EquipmentGridItem(it.name, it.icon) },
+                            chest = state.selectedChest?.let { EquipmentGridItem(it.name, it.icon) },
+                            boots = state.selectedBoots?.let { EquipmentGridItem(it.name, it.icon) },
+                            mount = state.selectedMount?.let { EquipmentGridItem(it.name, it.icon) }
                         )
                         if (!readOnly) {
                             Button(
@@ -136,10 +118,7 @@ fun BuildResumeScreen(
                             .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        ResumeDetailsContent(
-                            state = state,
-                            weaponName = selectedWeapon?.name
-                        )
+                        ResumeDetailsContent(state = state)
                     }
                 }
             } else {
@@ -154,34 +133,16 @@ fun BuildResumeScreen(
                         style = MaterialTheme.typography.titleLarge
                     )
                     EquipmentGrid(
-                        bag = state.selectedBag?.let {
-                            EquipmentGridItem(it.name, it.icon)
-                        },
-                        helmet = state.selectedHelmet?.let {
-                            EquipmentGridItem(it.name, it.icon)
-                        },
-                        cape = state.selectedCape?.let {
-                            EquipmentGridItem(it.name, it.icon)
-                        },
-                        weapon = state.weapons.firstOrNull {
-                            it.id == state.selectedWeaponId
-                        }?.let {
-                            EquipmentGridItem(it.name, it.icon)
-                        },
-                        chest = state.selectedChest?.let {
-                            EquipmentGridItem(it.name, it.icon)
-                        },
-                        boots = state.selectedBoots?.let {
-                            EquipmentGridItem(it.name, it.icon)
-                        },
-                        mount = state.selectedMount?.let {
-                            EquipmentGridItem(it.name, it.icon)
-                        }
+                        bag = state.selectedBag?.let { EquipmentGridItem(it.name, it.icon) },
+                        helmet = state.selectedHelmet?.let { EquipmentGridItem(it.name, it.icon) },
+                        cape = state.selectedCape?.let { EquipmentGridItem(it.name, it.icon) },
+                        weapon = state.selectedWeapon?.let { EquipmentGridItem(it.name, it.icon) },
+                        offWeapon = state.selectedOffWeapon?.let { EquipmentGridItem(it.name, it.icon) },
+                        chest = state.selectedChest?.let { EquipmentGridItem(it.name, it.icon) },
+                        boots = state.selectedBoots?.let { EquipmentGridItem(it.name, it.icon) },
+                        mount = state.selectedMount?.let { EquipmentGridItem(it.name, it.icon) }
                     )
-                    ResumeDetailsContent(
-                        state = state,
-                        weaponName = selectedWeapon?.name
-                    )
+                    ResumeDetailsContent(state = state)
                     if (!readOnly) {
                         Button(
                             onClick = onConfirm,
@@ -198,8 +159,7 @@ fun BuildResumeScreen(
 
 @Composable
 private fun ResumeDetailsContent(
-    state: BuildUiState,
-    weaponName: String?
+    state: BuildUiState
 ) {
     CombinedBonusesSection(bonuses = state.combinedBonuses)
     Text(
@@ -208,10 +168,17 @@ private fun ResumeDetailsContent(
     )
     EquipmentDetailSection(
         title = "Weapon",
-        itemName = weaponName,
+        itemName = state.selectedWeapon?.name,
         spellGroups = state.spellGroups,
         isLoading = state.isLoadingSpells,
         error = state.spellsError
+    )
+    EquipmentDetailSection(
+        title = "Off-hand",
+        itemName = state.selectedOffWeapon?.name,
+        isLoading = state.isLoadingOffWeaponStats,
+        error = state.offWeaponStatsError,
+        statsContent = { WeaponStatsContent(state.offWeaponStats) }
     )
     EquipmentDetailSection(
         title = "Helmet",
@@ -415,6 +382,28 @@ private fun SpellGroupsContent(spellGroups: List<SpellGroupData>) {
     }
 }
 
+@Composable
+private fun WeaponStatsContent(offWeaponStats: List<WeaponStatsData>) {
+    val firstStats = offWeaponStats
+        .firstOrNull()
+        ?.stats
+        ?.firstOrNull()
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (firstStats == null) {
+            Text("No stats available.")
+        } else {
+            firstStats.stats.forEach { stat ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(stat.name)
+                    Text(stat.value)
+                }
+            }
+        }
+    }
+}
 @Composable
 private fun MountStatsContent(hoseStats: List<AccessoryStatsData>) {
     val firstStats = hoseStats

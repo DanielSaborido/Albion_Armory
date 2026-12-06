@@ -33,11 +33,13 @@ import com.example.albionarmory.ui.components.ArmorPieceSlot
 import com.example.albionarmory.ui.components.ArmorSelectionContent
 import com.example.albionarmory.ui.components.EquipmentGrid
 import com.example.albionarmory.ui.components.EquipmentGridItem
+import com.example.albionarmory.ui.components.WeaponPieceSlot
 import com.example.albionarmory.ui.components.WeaponSelectionContent
 import kotlinx.coroutines.launch
 
 enum class BuildEquipmentSlot {
     WEAPON,
+    OFF_WEAPON,
     HELMET,
     CAPE,
     CHEST,
@@ -55,6 +57,10 @@ fun UpdateScreen(
     onUpdated: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
+    LaunchedEffect(build.id) {
+        viewModel.loadSavedBuild(build.id)
+    }
+
     var updatedBuild by remember(build.id) {
         mutableStateOf(build)
     }
@@ -67,7 +73,8 @@ fun UpdateScreen(
 
     LaunchedEffect(
         selectedSlot,
-        state.selectedWeaponId,
+        state.selectedWeapon?.id,
+        state.selectedOffWeapon?.id,
         state.selectedHelmet?.id,
         state.selectedChest?.id,
         state.selectedBoots?.id,
@@ -77,16 +84,22 @@ fun UpdateScreen(
     ) {
         updatedBuild = when (selectedSlot) {
             BuildEquipmentSlot.WEAPON -> {
-                val weapon = state.weapons.firstOrNull {
-                    it.id == state.selectedWeaponId
-                }
-                if (weapon != null) {
+                state.selectedWeapon?.let {
                     updatedBuild.copy(
-                        firstHand = weapon.name,
-                        firstHandId = weapon.id,
-                        firstHandIcon = weapon.icon
+                        firstHand = it.name,
+                        firstHandId = it.id,
+                        firstHandIcon = it.icon
                     )
-                } else updatedBuild
+                } ?: updatedBuild
+            }
+            BuildEquipmentSlot.OFF_WEAPON -> {
+                state.selectedOffWeapon?.let {
+                    updatedBuild.copy(
+                        secondHand = it.name,
+                        secondHandId = it.id,
+                        secondHandIcon = it.icon
+                    )
+                } ?: updatedBuild
             }
             BuildEquipmentSlot.HELMET -> {
                 state.selectedHelmet?.let {
@@ -206,27 +219,14 @@ fun UpdateScreen(
                             style = MaterialTheme.typography.titleLarge
                         )
                         EquipmentGrid(
-                            bag = updatedBuild.bag?.let {
-                                EquipmentGridItem(it, updatedBuild.bagIcon)
-                            },
-                            helmet = updatedBuild.head?.let {
-                                EquipmentGridItem(it, updatedBuild.headIcon)
-                            },
-                            cape = updatedBuild.cape?.let {
-                                EquipmentGridItem(it, updatedBuild.capeIcon)
-                            },
-                            weapon = updatedBuild.firstHand?.let {
-                                EquipmentGridItem(it, updatedBuild.firstHandIcon)
-                            },
-                            chest = updatedBuild.chest?.let {
-                                EquipmentGridItem(it, updatedBuild.chestIcon)
-                            },
-                            boots = updatedBuild.boots?.let {
-                                EquipmentGridItem(it, updatedBuild.bootsIcon)
-                            },
-                            mount = updatedBuild.mount?.let {
-                                EquipmentGridItem(it, updatedBuild.mountIcon)
-                            },
+                            bag = updatedBuild.bag?.let { EquipmentGridItem(it, updatedBuild.bagIcon) },
+                            helmet = updatedBuild.head?.let { EquipmentGridItem(it, updatedBuild.headIcon) },
+                            cape = updatedBuild.cape?.let { EquipmentGridItem(it, updatedBuild.capeIcon) },
+                            weapon = updatedBuild.firstHand?.let { EquipmentGridItem(it, updatedBuild.firstHandIcon) },
+                            chest = updatedBuild.chest?.let { EquipmentGridItem(it, updatedBuild.chestIcon) },
+                            offWeapon = updatedBuild.secondHand?.let { EquipmentGridItem(it, updatedBuild.secondHandIcon) },
+                            boots = updatedBuild.boots?.let { EquipmentGridItem(it, updatedBuild.bootsIcon) },
+                            mount = updatedBuild.mount?.let { EquipmentGridItem(it, updatedBuild.mountIcon) },
                             selectedSlot = selectedSlot?.name,
                             onSlotSelected = { slotName ->
                                 selectedSlot = BuildEquipmentSlot.valueOf(slotName)
@@ -277,27 +277,14 @@ fun UpdateScreen(
                         style = MaterialTheme.typography.titleLarge
                     )
                     EquipmentGrid(
-                        bag = updatedBuild.bag?.let {
-                            EquipmentGridItem(it, updatedBuild.bagIcon)
-                        },
-                        helmet = updatedBuild.head?.let {
-                            EquipmentGridItem(it, updatedBuild.headIcon)
-                        },
-                        cape = updatedBuild.cape?.let {
-                            EquipmentGridItem(it, updatedBuild.capeIcon)
-                        },
-                        weapon = updatedBuild.firstHand?.let {
-                            EquipmentGridItem(it, updatedBuild.firstHandIcon)
-                        },
-                        chest = updatedBuild.chest?.let {
-                            EquipmentGridItem(it, updatedBuild.chestIcon)
-                        },
-                        boots = updatedBuild.boots?.let {
-                            EquipmentGridItem(it, updatedBuild.bootsIcon)
-                        },
-                        mount = updatedBuild.mount?.let {
-                            EquipmentGridItem(it, updatedBuild.mountIcon)
-                        },
+                        bag = updatedBuild.bag?.let { EquipmentGridItem(it, updatedBuild.bagIcon) },
+                        helmet = updatedBuild.head?.let { EquipmentGridItem(it, updatedBuild.headIcon) },
+                        cape = updatedBuild.cape?.let { EquipmentGridItem(it, updatedBuild.capeIcon) },
+                        weapon = updatedBuild.firstHand?.let { EquipmentGridItem(it, updatedBuild.firstHandIcon) },
+                        offWeapon = updatedBuild.secondHand?.let { EquipmentGridItem(it, updatedBuild.secondHandIcon) },
+                        chest = updatedBuild.chest?.let { EquipmentGridItem(it, updatedBuild.chestIcon) },
+                        boots = updatedBuild.boots?.let { EquipmentGridItem(it, updatedBuild.bootsIcon) },
+                        mount = updatedBuild.mount?.let { EquipmentGridItem(it, updatedBuild.mountIcon) },
                         selectedSlot = selectedSlot?.name,
                         onSlotSelected = { slotName ->
                             selectedSlot = BuildEquipmentSlot.valueOf(slotName)
@@ -344,7 +331,15 @@ private fun UpdateEquipmentPicker(
         BuildEquipmentSlot.WEAPON -> {
             WeaponSelectionContent(
                 state = state,
-                viewModel = viewModel
+                viewModel = viewModel,
+                slot = WeaponPieceSlot.FIRST_HAND
+            )
+        }
+        BuildEquipmentSlot.OFF_WEAPON -> {
+            WeaponSelectionContent(
+                state = state,
+                viewModel = viewModel,
+                slot = WeaponPieceSlot.OFF_HAND
             )
         }
         BuildEquipmentSlot.HELMET -> {

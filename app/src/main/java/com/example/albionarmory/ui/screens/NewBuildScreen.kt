@@ -20,6 +20,7 @@ import com.example.albionarmory.ui.components.ArmorPieceSlot
 import com.example.albionarmory.ui.components.ArmorSelectionContent
 import com.example.albionarmory.ui.components.EquipmentGrid
 import com.example.albionarmory.ui.components.EquipmentGridItem
+import com.example.albionarmory.ui.components.WeaponPieceSlot
 import com.example.albionarmory.ui.components.WeaponSelectionContent
 
 @Composable
@@ -54,14 +55,6 @@ fun NewBuildScreen(
     var selectedSlot by remember {
         mutableStateOf<BuildEquipmentSlot?>(BuildEquipmentSlot.WEAPON)
     }
-    val canReviewBuild =
-        state.selectedWeaponId != null &&
-        state.selectedHelmet != null &&
-        state.selectedChest != null &&
-        state.selectedBoots != null &&
-        state.selectedCape != null &&
-        state.selectedBag != null &&
-        state.selectedMount != null
 
     BoxWithConstraints(
         modifier = Modifier
@@ -111,7 +104,6 @@ fun NewBuildScreen(
                         )
                         Button(
                             onClick = onReviewBuild,
-                            enabled = canReviewBuild,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text("Review Build")
@@ -163,7 +155,6 @@ fun NewBuildScreen(
 
                     Button(
                         onClick = onReviewBuild,
-                        enabled = canReviewBuild,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Review Build")
@@ -181,29 +172,14 @@ private fun NewBuildEquipmentGrid(
     onSlotSelected: (BuildEquipmentSlot) -> Unit
 ) {
     EquipmentGrid(
-        bag = state.selectedBag?.let {
-            EquipmentGridItem(it.name, it.icon)
-        },
-        helmet = state.selectedHelmet?.let {
-            EquipmentGridItem(it.name, it.icon)
-        },
-        cape = state.selectedCape?.let {
-            EquipmentGridItem(it.name, it.icon)
-        },
-        weapon = state.weapons
-            .firstOrNull { it.id == state.selectedWeaponId }
-            ?.let {
-                EquipmentGridItem(it.name, it.icon)
-            },
-        chest = state.selectedChest?.let {
-            EquipmentGridItem(it.name, it.icon)
-        },
-        boots = state.selectedBoots?.let {
-            EquipmentGridItem(it.name, it.icon)
-        },
-        mount = state.selectedMount?.let {
-            EquipmentGridItem(it.name, it.icon)
-        },
+        weapon = state.selectedWeapon?.let { EquipmentGridItem(it.name, it.icon) },
+        offWeapon = state.selectedOffWeapon?.let { EquipmentGridItem(it.name, it.icon) },
+        helmet = state.selectedHelmet?.let { EquipmentGridItem(it.name, it.icon) },
+        chest = state.selectedChest?.let { EquipmentGridItem(it.name, it.icon) },
+        boots = state.selectedBoots?.let { EquipmentGridItem(it.name, it.icon) },
+        cape = state.selectedCape?.let { EquipmentGridItem(it.name, it.icon) },
+        bag = state.selectedBag?.let { EquipmentGridItem(it.name, it.icon) },
+        mount = state.selectedMount?.let { EquipmentGridItem(it.name, it.icon) },
         selectedSlot = selectedSlot?.name,
         onSlotSelected = { slotName ->
             onSlotSelected(BuildEquipmentSlot.valueOf(slotName))
@@ -221,7 +197,15 @@ private fun NewBuildEquipmentPicker(
         BuildEquipmentSlot.WEAPON -> {
             WeaponSelectionContent(
                 state = state,
-                viewModel = viewModel
+                viewModel = viewModel,
+                slot = WeaponPieceSlot.FIRST_HAND
+            )
+        }
+        BuildEquipmentSlot.OFF_WEAPON -> {
+            WeaponSelectionContent(
+                state = state,
+                viewModel = viewModel,
+                slot = WeaponPieceSlot.OFF_HAND
             )
         }
         BuildEquipmentSlot.HELMET -> {

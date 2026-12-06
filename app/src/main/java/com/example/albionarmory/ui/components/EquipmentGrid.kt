@@ -36,7 +36,8 @@ fun EquipmentGrid(
     mount: EquipmentGridItem?,
     modifier: Modifier = Modifier,
     selectedSlot: String? = null,
-    onSlotSelected: ((String) -> Unit)? = null
+    onSlotSelected: ((String) -> Unit)? = null,
+    offWeapon: EquipmentGridItem? = null
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -54,9 +55,9 @@ fun EquipmentGrid(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            EquipmentSlot("Weapon", "WEAPON", weapon, selectedSlot, Modifier.weight(1f), onSlotSelected)
+            EquipmentSlot("Main hand", "WEAPON", weapon, selectedSlot, Modifier.weight(1f), onSlotSelected)
             EquipmentSlot("Chest", "CHEST", chest, selectedSlot, Modifier.weight(1f), onSlotSelected)
-            EquipmentSlot("Mount", "MOUNT", mount, selectedSlot, Modifier.weight(1f), onSlotSelected)
+            EquipmentSlot("Off-hand", "OFF_WEAPON", offWeapon, selectedSlot, Modifier.weight(1f), onSlotSelected)
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -64,7 +65,7 @@ fun EquipmentGrid(
         ) {
             Spacer(modifier = Modifier.weight(1f))
             EquipmentSlot("Boots", "BOOTS", boots, selectedSlot, Modifier.weight(1f), onSlotSelected)
-            Spacer(modifier = Modifier.weight(1f))
+            EquipmentSlot("Mount", "MOUNT", mount, selectedSlot, Modifier.weight(1f), onSlotSelected)
         }
     }
 }

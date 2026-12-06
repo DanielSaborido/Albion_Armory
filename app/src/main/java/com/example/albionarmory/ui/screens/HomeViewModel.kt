@@ -52,6 +52,10 @@ fun BuildEntity.toBuildSummary(): BuildSummary {
         weaponName = firstHand,
         weaponIcon = firstHandIcon,
 
+        offWeaponId = secondHandId,
+        offWeaponName = secondHand,
+        offWeaponIcon = secondHandIcon,
+
         helmetId = headId,
         helmetName = head,
         helmetIcon = headIcon,

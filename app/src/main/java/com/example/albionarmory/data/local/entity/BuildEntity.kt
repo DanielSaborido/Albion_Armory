@@ -16,6 +16,13 @@ data class BuildEntity(
     @ColumnInfo(name = "first_hand_icon")
     val firstHandIcon: String? = null,
 
+    @ColumnInfo(name = "second_hand")
+    val secondHand: String? = null,
+    @ColumnInfo(name = "second_hand_id")
+    val secondHandId: Int? = null,
+    @ColumnInfo(name = "second_hand_icon")
+    val secondHandIcon: String? = null,
+
     val head: String? = null,
     @ColumnInfo(name = "head_id")
     val headId: Int? = null,

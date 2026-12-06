@@ -35,6 +35,9 @@ data class BuildUiState(
 
     val selectedWeaponId: Int? = null,
 
+    val selectedWeapon: WeaponData? = null,
+    val selectedOffWeapon: WeaponData? = null,
+
     val spellGroups: List<SpellGroupData> = emptyList(),
     val isLoadingSpells: Boolean = false,
     val spellsError: String? = null,
@@ -42,6 +45,10 @@ data class BuildUiState(
     val weaponStats: List<WeaponStatsData> = emptyList(),
     val isLoadingWeaponStats: Boolean = false,
     val weaponStatsError: String? = null,
+
+    val offWeaponStats: List<WeaponStatsData> = emptyList(),
+    val isLoadingOffWeaponStats: Boolean = false,
+    val offWeaponStatsError: String? = null,
 
     // ARMOR
     val selectedArmorCategoryId: Int? = null,

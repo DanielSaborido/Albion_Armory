@@ -23,6 +23,9 @@ data class BuildSummary(
     val weaponId: Int?,
     val weaponName: String?,
     val weaponIcon: String?,
+    val offWeaponId: Int?,
+    val offWeaponName: String?,
+    val offWeaponIcon: String?,
     val helmetId: Int?,
     val helmetName: String?,
     val helmetIcon: String?,
@@ -311,7 +314,8 @@ fun HomeScreen(
                                 )
                                 Spacer(Modifier.height(12.dp))
                                 val equipment = listOf(
-                                    Triple("Weapon", build.weaponName, build.weaponIcon),
+                                    Triple("Main Hand", build.weaponName, build.weaponIcon),
+                                    Triple("Off Hand", build.offWeaponName, build.offWeaponIcon),
                                     Triple("Helmet", build.helmetName, build.helmetIcon),
                                     Triple("Chest", build.chestName, build.chestIcon),
                                     Triple("Boots", build.bootsName, build.bootsIcon),

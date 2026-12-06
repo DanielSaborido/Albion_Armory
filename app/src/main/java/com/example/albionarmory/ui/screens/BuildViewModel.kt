@@ -15,8 +15,10 @@ import com.example.albionarmory.data.repository.AlbionRepository
 import com.example.albionarmory.data.repository.BuildRepository
 import com.example.albionarmory.ui.components.AccessoryPieceSlot
 import com.example.albionarmory.ui.components.ArmorPieceSlot
+import com.example.albionarmory.ui.components.WeaponPieceSlot
 import com.example.albionarmory.ui.components.getAccessorySlot
 import com.example.albionarmory.ui.components.getEquipmentSlot
+import com.example.albionarmory.ui.components.getWeaponSlot
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +36,7 @@ class BuildViewModel(
     private var weaponRequestJob: Job? = null
     private var weaponSpellJob: Job? = null
     private var weaponStatsJob: Job? = null
+    private var offWeaponStatsJob: Job? = null
     private var armorRequestJob: Job? = null
     private var armorSpellJob: Job? = null
     private var helmetSpellJob: Job? = null
@@ -54,11 +57,10 @@ class BuildViewModel(
     }
 
     // WEAPON
-    private fun loadCategories() {
+    fun loadCategories() {
         viewModelScope.launch {
             try {
                 val categories = repository.getWeaponCategories()
-
                 _uiState.update {
                     it.copy(
                         categories = categories,
@@ -66,6 +68,8 @@ class BuildViewModel(
                         categoriesError = null
                     )
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
@@ -87,23 +91,32 @@ class BuildViewModel(
         loadCategories()
     }
 
+    fun resetWeaponFamilySelection() {
+        weaponRequestJob?.cancel()
+
+        _uiState.update {
+            it.copy(
+                selectedCategoryId = null,
+                selectedSubcategoryId = null,
+                weapons = emptyList(),
+                isLoadingWeapons = false,
+                weaponsError = null
+            )
+        }
+    }
+
     fun selectFamily(
         category: CategoryData,
         subcategory: SubcategoryData
     ) {
         weaponRequestJob?.cancel()
-        weaponSpellJob?.cancel()
         _uiState.update {
             it.copy(
                 selectedCategoryId = category.id,
                 selectedSubcategoryId = subcategory.id,
                 weapons = emptyList(),
                 isLoadingWeapons = true,
-                weaponsError = null,
-                selectedWeaponId = null,
-                spellGroups = emptyList(),
-                isLoadingSpells = false,
-                spellsError = null
+                weaponsError = null
             )
         }
         weaponRequestJob = viewModelScope.launch {
@@ -118,6 +131,8 @@ class BuildViewModel(
                         )
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 if (_uiState.value.selectedSubcategoryId == subcategory.id) {
                     _uiState.update {
@@ -132,76 +147,144 @@ class BuildViewModel(
     }
 
     fun selectWeapon(weapon: WeaponData) {
-        weaponSpellJob?.cancel()
-        _uiState.update {
-            it.copy(
-                selectedWeaponId = weapon.id,
-                spellGroups = emptyList(),
-                isLoadingSpells = true,
-                spellsError = null
-            )
-        }
-        loadWeaponStats(weapon)
-        weaponSpellJob = viewModelScope.launch {
-            try {
-                val spells = repository.getWeaponSpells(weapon.id)
-                if (_uiState.value.selectedWeaponId == weapon.id) {
-                    _uiState.update {
-                        it.copy(
-                            spellGroups = spells,
-                            isLoadingSpells = false,
-                            spellsError = null
-                        )
+        val slot = weapon.getWeaponSlot() ?: return
+        when (slot) {
+            WeaponPieceSlot.FIRST_HAND -> {
+                weaponSpellJob?.cancel()
+                _uiState.update {
+                    it.copy(
+                        selectedWeapon = weapon,
+                        selectedWeaponId = weapon.id,
+                        spellGroups = emptyList(),
+                        isLoadingSpells = true,
+                        spellsError = null
+                    )
+                }
+                loadWeaponStats(weapon)
+                weaponSpellJob = viewModelScope.launch {
+                    try {
+                        val spells = repository.getWeaponSpells(weapon.id)
+                        if (_uiState.value.selectedWeapon?.id == weapon.id) {
+                            _uiState.update {
+                                it.copy(
+                                    spellGroups = spells,
+                                    isLoadingSpells = false,
+                                    spellsError = null
+                                )
+                            }
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        if (_uiState.value.selectedWeapon?.id == weapon.id) {
+                            _uiState.update {
+                                it.copy(
+                                    isLoadingSpells = false,
+                                    spellsError = e.message?: "Could not load weapon abilities"
+                                )
+                            }
+                        }
                     }
                 }
-            } catch (e: Exception) {
-                if (_uiState.value.selectedWeaponId == weapon.id) {
-                    _uiState.update {
-                        it.copy(
-                            isLoadingSpells = false,
-                            spellsError = e.message?: "Could not load weapon abilities"
-                        )
-                    }
+            }
+            WeaponPieceSlot.OFF_HAND -> {
+                _uiState.update {
+                    it.copy(
+                        selectedOffWeapon = weapon
+                    )
                 }
+                loadWeaponStats(weapon)
             }
         }
     }
 
     private fun loadWeaponStats(weapon: WeaponData) {
-        weaponStatsJob?.cancel()
-        _uiState.update {
-            it.copy(
-                weaponStats = emptyList(),
-                isLoadingWeaponStats = true,
-                weaponStatsError = null
-            )
+        val slot = weapon.getWeaponSlot() ?: return
+        when (slot) {
+            WeaponPieceSlot.FIRST_HAND -> {
+                weaponStatsJob?.cancel()
+                _uiState.update {
+                    it.copy(
+                        weaponStats = emptyList(),
+                        isLoadingWeaponStats = true,
+                        weaponStatsError = null
+                    )
+                }
+            }
+            WeaponPieceSlot.OFF_HAND -> {
+                offWeaponStatsJob?.cancel()
+                _uiState.update {
+                    it.copy(
+                        offWeaponStats = emptyList(),
+                        isLoadingOffWeaponStats = true,
+                        offWeaponStatsError = null
+                    )
+                }
+            }
         }
         updateCombinedBonuses()
-        weaponStatsJob = viewModelScope.launch {
+        val requestJob = viewModelScope.launch {
             try {
                 val stats = repository.getWeaponStats(weapon.id)
-                if (_uiState.value.selectedWeaponId == weapon.id) {
-                    _uiState.update {
-                        it.copy(
-                            weaponStats = stats,
-                            isLoadingWeaponStats = false,
-                            weaponStatsError = null
-                        )
+                _uiState.update { current ->
+                    when (slot) {
+                        WeaponPieceSlot.FIRST_HAND -> {
+                            if (current.selectedWeapon?.id != weapon.id) {
+                                current
+                            } else {
+                                current.copy(
+                                    weaponStats = stats,
+                                    isLoadingWeaponStats = false,
+                                    weaponStatsError = null
+                                )
+                            }
+                        }
+                        WeaponPieceSlot.OFF_HAND -> {
+                            if (current.selectedOffWeapon?.id != weapon.id) {
+                                current
+                            } else {
+                                current.copy(
+                                    offWeaponStats = stats,
+                                    isLoadingOffWeaponStats = false,
+                                    offWeaponStatsError = null
+                                )
+                            }
+                        }
                     }
-                    updateCombinedBonuses()
                 }
+                updateCombinedBonuses()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if (_uiState.value.selectedWeaponId == weapon.id) {
-                    _uiState.update {
-                        it.copy(
-                            isLoadingWeaponStats = false,
-                            weaponStatsError = e.message ?: "Could not load weapon stats"
-                        )
+                _uiState.update { current ->
+                    when (slot) {
+                        WeaponPieceSlot.FIRST_HAND -> {
+                            if (current.selectedWeapon?.id != weapon.id) {
+                                current
+                            } else {
+                                current.copy(
+                                    isLoadingWeaponStats = false,
+                                    weaponStatsError = e.message?: "Could not load weapon stats"
+                                )
+                            }
+                        }
+                        WeaponPieceSlot.OFF_HAND -> {
+                            if (current.selectedOffWeapon?.id != weapon.id) {
+                                current
+                            } else {
+                                current.copy(
+                                    isLoadingOffWeaponStats = false,
+                                    offWeaponStatsError = e.message?: "Could not load off-hand stats"
+                                )
+                            }
+                        }
                     }
                 }
             }
+        }
+        when (slot) {
+            WeaponPieceSlot.FIRST_HAND -> weaponStatsJob = requestJob
+            WeaponPieceSlot.OFF_HAND -> offWeaponStatsJob = requestJob
         }
     }
 
@@ -954,6 +1037,16 @@ class BuildViewModel(
                         }
                         .flatMap { it.stats }
                 },
+            state.offWeaponStats
+                .filter { it.enchantment == 0 }
+                .flatMap { group ->
+                    group.stats
+                        .filter {
+                            it.quality.equals("Normal", ignoreCase = true) &&
+                                    it.enchantment == 0
+                        }
+                        .flatMap { it.stats }
+                },
             state.helmetStats
                 .filter { it.enchantment == 0 }
                 .flatMap { group ->
@@ -1023,12 +1116,13 @@ class BuildViewModel(
             }
             try {
                 val state = _uiState.value
-                val selectedWeapon = state.weapons
-                    .find { it.id == state.selectedWeaponId }
                 val build = BuildEntity(
-                    firstHand = selectedWeapon?.name,
-                    firstHandId = selectedWeapon?.id,
-                    firstHandIcon = selectedWeapon?.icon,
+                    firstHand = state.selectedWeapon?.name,
+                    firstHandId = state.selectedWeapon?.id,
+                    firstHandIcon = state.selectedWeapon?.icon,
+                    secondHand = state.selectedOffWeapon?.name,
+                    secondHandId = state.selectedOffWeapon?.id,
+                    secondHandIcon = state.selectedOffWeapon?.icon,
                     head = state.selectedHelmet?.name,
                     headId = state.selectedHelmet?.id,
                     headIcon = state.selectedHelmet?.icon,
@@ -1087,32 +1181,33 @@ class BuildViewModel(
                     return@launch
                 }
                 val weapon = build.firstHandId?.let { repository.getWeaponById(it) }
+                val offWeapon = build.secondHandId?.let { repository.getWeaponById(it) }
                 val helmet = build.headId?.let { repository.getArmorById(it) }
                 val chest = build.chestId?.let { repository.getArmorById(it) }
                 val boots = build.bootsId?.let { repository.getArmorById(it) }
                 val cape = build.capeId?.let { repository.getAccessoryById(it) }
                 val bag = build.bagId?.let { repository.getAccessoryById(it) }
                 val mount = build.mountId?.let { repository.getAccessoryById(it) }
-
                 _uiState.update {
                     it.copy(
-                        weapons = listOfNotNull(weapon),
+                        weapons = listOfNotNull(weapon, offWeapon),
                         armors = listOfNotNull(helmet, chest, boots),
                         accessories = listOfNotNull(cape, bag, mount)
                     )
                 }
-
                 weapon?.let { selectWeapon(it) }
+                offWeapon?.let { selectWeapon(it) }
                 helmet?.let { selectArmor(it) }
                 chest?.let { selectArmor(it) }
                 boots?.let { selectArmor(it) }
                 cape?.let { selectAccessory(it) }
                 bag?.let { selectAccessory(it) }
                 mount?.let { selectAccessory(it) }
-
                 _uiState.update {
                     it.copy(isLoadingSavedBuild = false)
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
