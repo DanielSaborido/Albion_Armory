@@ -15,10 +15,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.example.albionarmory.data.remote.WeaponData
 
 data class EquipmentGridItem(
     val name: String?,
@@ -37,7 +39,8 @@ fun EquipmentGrid(
     modifier: Modifier = Modifier,
     selectedSlot: String? = null,
     onSlotSelected: ((String) -> Unit)? = null,
-    offWeapon: EquipmentGridItem? = null
+    offWeapon: EquipmentGridItem? = null,
+    mainHandWeapon: WeaponData? = null
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -57,7 +60,23 @@ fun EquipmentGrid(
         ) {
             EquipmentSlot("Main hand", "WEAPON", weapon, selectedSlot, Modifier.weight(1f), onSlotSelected)
             EquipmentSlot("Chest", "CHEST", chest, selectedSlot, Modifier.weight(1f), onSlotSelected)
-            EquipmentSlot("Off-hand", "OFF_WEAPON", offWeapon, selectedSlot, Modifier.weight(1f), onSlotSelected)
+            EquipmentSlot(
+                slotName = "Off-hand",
+                slotId = "OFF_WEAPON",
+                item = if (mainHandWeapon?.identifier?.contains("_2H_") == true) {
+                    EquipmentGridItem(mainHandWeapon.name, mainHandWeapon.icon)
+                } else {
+                    offWeapon
+                },
+                selectedSlot = selectedSlot,
+                modifier = Modifier.weight(1f),
+                onSlotSelected = if (mainHandWeapon?.identifier?.contains("_2H_") == true) {
+                    null
+                } else {
+                    onSlotSelected
+                },
+                iconAlpha = if (mainHandWeapon?.identifier?.contains("_2H_") == true) 0.75f else 1f
+            )
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -77,7 +96,8 @@ private fun EquipmentSlot(
     item: EquipmentGridItem?,
     selectedSlot: String?,
     modifier: Modifier,
-    onSlotSelected: ((String) -> Unit)?
+    onSlotSelected: ((String) -> Unit)?,
+    iconAlpha: Float = 1f
 ) {
     Card(
         modifier = modifier
@@ -110,7 +130,8 @@ private fun EquipmentSlot(
                     contentDescription = item.name,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f),
+                        .weight(1f)
+                        .alpha(iconAlpha),
                     contentScale = ContentScale.Fit
                 )
             }

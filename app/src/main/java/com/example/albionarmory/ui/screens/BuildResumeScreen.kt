@@ -100,7 +100,8 @@ fun BuildResumeScreen(
                             offWeapon = state.selectedOffWeapon?.let { EquipmentGridItem(it.name, it.icon) },
                             chest = state.selectedChest?.let { EquipmentGridItem(it.name, it.icon) },
                             boots = state.selectedBoots?.let { EquipmentGridItem(it.name, it.icon) },
-                            mount = state.selectedMount?.let { EquipmentGridItem(it.name, it.icon) }
+                            mount = state.selectedMount?.let { EquipmentGridItem(it.name, it.icon) },
+                            mainHandWeapon = state.selectedWeapon
                         )
                         if (!readOnly) {
                             Button(
@@ -140,7 +141,8 @@ fun BuildResumeScreen(
                         offWeapon = state.selectedOffWeapon?.let { EquipmentGridItem(it.name, it.icon) },
                         chest = state.selectedChest?.let { EquipmentGridItem(it.name, it.icon) },
                         boots = state.selectedBoots?.let { EquipmentGridItem(it.name, it.icon) },
-                        mount = state.selectedMount?.let { EquipmentGridItem(it.name, it.icon) }
+                        mount = state.selectedMount?.let { EquipmentGridItem(it.name, it.icon) },
+                        mainHandWeapon = state.selectedWeapon
                     )
                     ResumeDetailsContent(state = state)
                     if (!readOnly) {

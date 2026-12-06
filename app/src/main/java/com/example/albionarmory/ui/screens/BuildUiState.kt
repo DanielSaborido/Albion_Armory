@@ -7,7 +7,6 @@ import com.example.albionarmory.data.remote.ArmorStatsData
 import com.example.albionarmory.data.remote.CategoryData
 import com.example.albionarmory.data.remote.EquipmentBonus
 import com.example.albionarmory.data.remote.SpellGroupData
-import com.example.albionarmory.data.remote.SubcategoryData
 import com.example.albionarmory.data.remote.WeaponData
 import com.example.albionarmory.data.remote.WeaponStatsData
 

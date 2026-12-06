@@ -56,6 +56,11 @@ fun SubcategoryData.getWeaponSlot(): WeaponPieceSlot? {
         else -> WeaponPieceSlot.FIRST_HAND
     }
 }
+
+fun WeaponData.canEquipOffHand(): Boolean {
+    return identifier.contains("_MAIN_", ignoreCase = true)
+}
+
 @Composable
 fun WeaponSelectionContent(
     state: BuildUiState,

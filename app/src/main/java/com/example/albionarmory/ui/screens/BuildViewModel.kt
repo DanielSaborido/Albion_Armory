@@ -16,6 +16,7 @@ import com.example.albionarmory.data.repository.BuildRepository
 import com.example.albionarmory.ui.components.AccessoryPieceSlot
 import com.example.albionarmory.ui.components.ArmorPieceSlot
 import com.example.albionarmory.ui.components.WeaponPieceSlot
+import com.example.albionarmory.ui.components.canEquipOffHand
 import com.example.albionarmory.ui.components.getAccessorySlot
 import com.example.albionarmory.ui.components.getEquipmentSlot
 import com.example.albionarmory.ui.components.getWeaponSlot
@@ -155,10 +156,25 @@ class BuildViewModel(
                     it.copy(
                         selectedWeapon = weapon,
                         selectedWeaponId = weapon.id,
+                        selectedOffWeapon = if (weapon.canEquipOffHand()) {
+                            it.selectedOffWeapon
+                        } else {
+                            null
+                        },
+                        offWeaponStats = if (weapon.canEquipOffHand()) {
+                            it.offWeaponStats
+                        } else {
+                            emptyList()
+                        },
+                        isLoadingOffWeaponStats = false,
+                        offWeaponStatsError = null,
                         spellGroups = emptyList(),
                         isLoadingSpells = true,
                         spellsError = null
                     )
+                }
+                if (!weapon.canEquipOffHand()) {
+                    offWeaponStatsJob?.cancel()
                 }
                 loadWeaponStats(weapon)
                 weaponSpellJob = viewModelScope.launch {

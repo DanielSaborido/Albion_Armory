@@ -230,7 +230,8 @@ fun UpdateScreen(
                             selectedSlot = selectedSlot?.name,
                             onSlotSelected = { slotName ->
                                 selectedSlot = BuildEquipmentSlot.valueOf(slotName)
-                            }
+                            },
+                            mainHandWeapon = state.selectedWeapon
                         )
                         if (saveError != null) {
                             Text(
@@ -288,7 +289,8 @@ fun UpdateScreen(
                         selectedSlot = selectedSlot?.name,
                         onSlotSelected = { slotName ->
                             selectedSlot = BuildEquipmentSlot.valueOf(slotName)
-                        }
+                        },
+                        mainHandWeapon = state.selectedWeapon
                     )
                     Text(
                         text = "Select equipment to change",

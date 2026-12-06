@@ -183,7 +183,8 @@ private fun NewBuildEquipmentGrid(
         selectedSlot = selectedSlot?.name,
         onSlotSelected = { slotName ->
             onSlotSelected(BuildEquipmentSlot.valueOf(slotName))
-        }
+        },
+        mainHandWeapon = state.selectedWeapon
     )
 }
 
