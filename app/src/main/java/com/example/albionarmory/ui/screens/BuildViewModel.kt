@@ -53,6 +53,7 @@ class BuildViewModel(
     private var bagSpellJob: Job? = null
     private var capeStatsJob: Job? = null
     private var bagStatsJob: Job? = null
+    private var loadedBuildId: Long? = null
     init {
         loadCategories()
     }
@@ -1178,6 +1179,8 @@ class BuildViewModel(
     }
 
     fun loadSavedBuild(buildId: Long) {
+        if (loadedBuildId == buildId) return
+        loadedBuildId = buildId
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
@@ -1187,7 +1190,7 @@ class BuildViewModel(
             }
             try {
                 val build = buildRepository.getBuildById(buildId)
-                if (build == null) {
+                if (loadedBuildId == null) {
                     _uiState.update {
                         it.copy(
                             isLoadingSavedBuild = false,
@@ -1196,14 +1199,14 @@ class BuildViewModel(
                     }
                     return@launch
                 }
-                val weapon = build.firstHandId?.let { repository.getWeaponById(it) }
-                val offWeapon = build.secondHandId?.let { repository.getWeaponById(it) }
-                val helmet = build.headId?.let { repository.getArmorById(it) }
-                val chest = build.chestId?.let { repository.getArmorById(it) }
-                val boots = build.bootsId?.let { repository.getArmorById(it) }
-                val cape = build.capeId?.let { repository.getAccessoryById(it) }
-                val bag = build.bagId?.let { repository.getAccessoryById(it) }
-                val mount = build.mountId?.let { repository.getAccessoryById(it) }
+                val weapon = build?.firstHandId?.let { repository.getWeaponById(it) }
+                val offWeapon = build?.secondHandId?.let { repository.getWeaponById(it) }
+                val helmet = build?.headId?.let { repository.getArmorById(it) }
+                val chest = build?.chestId?.let { repository.getArmorById(it) }
+                val boots = build?.bootsId?.let { repository.getArmorById(it) }
+                val cape = build?.capeId?.let { repository.getAccessoryById(it) }
+                val bag = build?.bagId?.let { repository.getAccessoryById(it) }
+                val mount = build?.mountId?.let { repository.getAccessoryById(it) }
                 _uiState.update {
                     it.copy(
                         weapons = listOfNotNull(weapon, offWeapon),

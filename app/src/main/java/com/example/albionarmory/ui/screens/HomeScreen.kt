@@ -85,13 +85,13 @@ fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (builds.isNotEmpty()) {
-                    TextButton(
+                    OutlinedButton(
                         onClick = {
                             selectionMode = !selectionMode
                             selectedBuildIds = emptySet()
                         }
                     ) {
-                        Text(if (selectionMode) "Cancel" else "Select")
+                        Text(if (selectionMode) "Cancel" else "Delete Builds")
                     }
                 }
                 FilledTonalButton(onClick = onCreateBuild) {
@@ -317,10 +317,10 @@ fun HomeScreen(
                                     Triple("Main Hand", build.weaponName, build.weaponIcon),
                                     Triple("Off Hand", build.offWeaponName, build.offWeaponIcon),
                                     Triple("Helmet", build.helmetName, build.helmetIcon),
-                                    Triple("Chest", build.chestName, build.chestIcon),
-                                    Triple("Boots", build.bootsName, build.bootsIcon),
                                     Triple("Cape", build.capeName, build.capeIcon),
+                                    Triple("Chest", build.chestName, build.chestIcon),
                                     Triple("Bag", build.bagName, build.bagIcon),
+                                    Triple("Boots", build.bootsName, build.bootsIcon),
                                     Triple("Mount", build.mountName, build.mountIcon)
                                 )
                                 equipment.chunked(2).forEach { pair ->
@@ -367,6 +367,8 @@ fun HomeScreen(
                 Text(
                     if (ids.size == builds.size) {
                         "Delete all builds?"
+                    } else if (ids.size == 1) {
+                        "Delete build?"
                     } else {
                         "Delete builds?"
                     }

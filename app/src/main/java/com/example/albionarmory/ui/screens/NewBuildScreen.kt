@@ -5,6 +5,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -52,7 +53,7 @@ fun NewBuildScreen(
     onReviewBuild: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
-    var selectedSlot by remember {
+    var selectedSlot by rememberSaveable {
         mutableStateOf<BuildEquipmentSlot?>(BuildEquipmentSlot.WEAPON)
     }
 
@@ -78,6 +79,9 @@ fun NewBuildScreen(
                     text = "New Build",
                     style = MaterialTheme.typography.headlineSmall
                 )
+                OutlinedButton(onClick = onReviewBuild) {
+                    Text("Review Build")
+                }
             }
             if (isLandscape) {
                 Row(
@@ -143,6 +147,12 @@ fun NewBuildScreen(
                         selectedSlot = selectedSlot,
                         onSlotSelected = { selectedSlot = it }
                     )
+                    Button(
+                        onClick = onReviewBuild,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Review Build")
+                    }
                     Text(
                         text = "Select equipment",
                         style = MaterialTheme.typography.titleMedium
@@ -152,13 +162,6 @@ fun NewBuildScreen(
                         state = state,
                         viewModel = viewModel
                     )
-
-                    Button(
-                        onClick = onReviewBuild,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Review Build")
-                    }
                 }
             }
         }

@@ -2,7 +2,9 @@ package com.example.albionarmory.ui.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -24,6 +26,7 @@ import com.example.albionarmory.data.local.entity.BuildEntity
 import com.example.albionarmory.data.remote.AlbionApiClient
 import com.example.albionarmory.data.repository.AlbionRepository
 import com.example.albionarmory.data.repository.BuildRepository
+import com.example.albionarmory.ui.components.AlbionTopAppBar
 import com.example.albionarmory.ui.screens.BuildResumeScreen
 import com.example.albionarmory.ui.screens.HomeScreen
 import com.example.albionarmory.ui.screens.HomeViewModel
@@ -42,7 +45,8 @@ object AppRoutes {
 
 @Composable
 fun AppNavigation(
-    modifier: Modifier = Modifier
+    darkTheme: Boolean,
+    onThemeToggle: () -> Unit
 ) {
     val navController = rememberNavController()
     val context = LocalContext.current
@@ -52,178 +56,195 @@ fun AppNavigation(
         )
     }
 
-    NavHost(
-        navController = navController,
-        startDestination = AppRoutes.HOME,
-        modifier = modifier
-    ) {
-        composable(AppRoutes.HOME) {
-            val homeFactory = remember {
-                HomeViewModel.Factory(buildRepository)
-            }
-            val homeViewModel: HomeViewModel = viewModel(
-                factory = homeFactory
-            )
-            val builds by homeViewModel.builds.collectAsState()
-            HomeScreen(
-                builds = builds.map { it.toBuildSummary() },
-                onCreateBuild = {
-                    navController.navigate(AppRoutes.NEW_BUILD)
-                },
-                onBuildClick = { build ->
-                    navController.navigate("${AppRoutes.UPDATE}/${build.id}")
-                },
-                onDeleteBuild = { buildId ->
-                    homeViewModel.deleteBuild(buildId)
-                },
-                onShowBuildDetails = { build ->
-                    navController.navigate("${AppRoutes.BUILD_DETAILS}/${build.id}")
-                }
-            )
-        }
-        composable(AppRoutes.NEW_BUILD) {
-            NewBuildRoute(
-                onBack = {
-                    navController.popBackStack()
-                },
-                onReviewBuild = {
-                    navController.navigate(AppRoutes.RESUME)
-                }
-            )
-        }
-        composable(AppRoutes.RESUME) { resumeEntry ->
-            val buildEntry = remember(resumeEntry) {
-                navController.getBackStackEntry(AppRoutes.NEW_BUILD)
-            }
-            val factory = remember {
-                BuildViewModel.Factory(
-                    repository = AlbionRepository(AlbionApiClient.api),
-                    buildRepository = buildRepository
-                )
-            }
-            val viewModel: BuildViewModel = viewModel(
-                viewModelStoreOwner = buildEntry,
-                factory = factory
-            )
-            val buildState by viewModel.uiState.collectAsState()
-            LaunchedEffect(buildState.savedBuildId) {
-                if (buildState.savedBuildId != null) {
+    Scaffold(
+        topBar = {
+            AlbionTopAppBar(
+                darkTheme = darkTheme,
+                onHomeClick = {
                     navController.navigate(AppRoutes.HOME) {
                         popUpTo(AppRoutes.HOME) {
                             inclusive = false
                         }
                         launchSingleTop = true
                     }
-                }
-            }
-            BuildResumeScreen(
-                viewModel = viewModel,
-                onBack = {
-                    navController.popBackStack()
                 },
-                onConfirm = {
-                    viewModel.saveCurrentBuild()
-                }
+                onThemeToggle = onThemeToggle
             )
         }
-        composable(
-            route = "${AppRoutes.UPDATE}/{buildId}",
-            arguments = listOf(
-                navArgument("buildId") {
-                    type = NavType.LongType
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = AppRoutes.HOME,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable(AppRoutes.HOME) {
+                val homeFactory = remember {
+                    HomeViewModel.Factory(buildRepository)
                 }
-            )
-        ) { backStackEntry ->
-            val buildId = backStackEntry.arguments?.getLong("buildId")
-            var build by remember(buildId) {
-                mutableStateOf<BuildEntity?>(null)
-            }
-            LaunchedEffect(buildId) {
-                if (buildId != null) {
-                    build = buildRepository.getBuildById(buildId)
-                }
-            }
-            val updateFactory = remember {
-                BuildViewModel.Factory(
-                    repository = AlbionRepository(AlbionApiClient.api),
-                    buildRepository = buildRepository
+                val homeViewModel: HomeViewModel = viewModel(
+                    factory = homeFactory
                 )
-            }
-            val updateViewModel: BuildViewModel = viewModel(
-                factory = updateFactory
-            )
-            if (build == null) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
-            } else {
-                UpdateScreen(
-                    build = build!!,
-                    viewModel = updateViewModel,
-                    buildRepository = buildRepository,
-                    onBack = {
-                        navController.popBackStack()
+                val builds by homeViewModel.builds.collectAsState()
+                HomeScreen(
+                    builds = builds.map { it.toBuildSummary() },
+                    onCreateBuild = {
+                        navController.navigate(AppRoutes.NEW_BUILD)
                     },
-                    onUpdated = {
-                        navController.popBackStack()
+                    onBuildClick = { build ->
+                        navController.navigate("${AppRoutes.UPDATE}/${build.id}")
+                    },
+                    onDeleteBuild = { buildId ->
+                        homeViewModel.deleteBuild(buildId)
+                    },
+                    onShowBuildDetails = { build ->
+                        navController.navigate("${AppRoutes.BUILD_DETAILS}/${build.id}")
                     }
                 )
             }
-        }
-        composable(
-            route = "${AppRoutes.BUILD_DETAILS}/{buildId}",
-            arguments = listOf(
-                navArgument("buildId") {
-                    type = NavType.LongType
-                }
-            )
-        ) { backStackEntry ->
-            val buildId = backStackEntry.arguments?.getLong("buildId")
-            val detailsFactory = remember {
-                BuildViewModel.Factory(
-                    repository = AlbionRepository(AlbionApiClient.api),
-                    buildRepository = buildRepository
-                )
-            }
-            val detailsViewModel: BuildViewModel = viewModel(
-                viewModelStoreOwner = backStackEntry,
-                factory = detailsFactory
-            )
-            val state by detailsViewModel.uiState.collectAsState()
-            LaunchedEffect(buildId) {
-                if (buildId != null) {
-                    detailsViewModel.loadSavedBuild(buildId)
-                }
-            }
-            if (state.isLoadingSavedBuild) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
-            } else if (state.savedBuildError != null) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    androidx.compose.material3.Text(
-                        text = state.savedBuildError ?: "Could not load build."
-                    )
-                }
-            } else {
-                BuildResumeScreen(
-                    viewModel = detailsViewModel,
+            composable(AppRoutes.NEW_BUILD) {
+                NewBuildRoute(
                     onBack = {
                         navController.popBackStack()
                     },
-                    onConfirm = { },
-                    readOnly = true
+                    onReviewBuild = {
+                        navController.navigate(AppRoutes.RESUME)
+                    }
                 )
             }
-        }
+            composable(AppRoutes.RESUME) { resumeEntry ->
+                val buildEntry = remember(resumeEntry) {
+                    navController.getBackStackEntry(AppRoutes.NEW_BUILD)
+                }
+                val factory = remember {
+                    BuildViewModel.Factory(
+                        repository = AlbionRepository(AlbionApiClient.api),
+                        buildRepository = buildRepository
+                    )
+                }
+                val viewModel: BuildViewModel = viewModel(
+                    viewModelStoreOwner = buildEntry,
+                    factory = factory
+                )
+                val buildState by viewModel.uiState.collectAsState()
+                LaunchedEffect(buildState.savedBuildId) {
+                    if (buildState.savedBuildId != null) {
+                        navController.navigate(AppRoutes.HOME) {
+                            popUpTo(AppRoutes.HOME) {
+                                inclusive = false
+                            }
+                            launchSingleTop = true
+                        }
+                    }
+                }
+                BuildResumeScreen(
+                    viewModel = viewModel,
+                    onBack = {
+                        navController.popBackStack()
+                    },
+                    onConfirm = {
+                        viewModel.saveCurrentBuild()
+                    }
+                )
+            }
+            composable(
+                route = "${AppRoutes.UPDATE}/{buildId}",
+                arguments = listOf(
+                    navArgument("buildId") {
+                        type = NavType.LongType
+                    }
+                )
+            ) { backStackEntry ->
+                val buildId = backStackEntry.arguments?.getLong("buildId")
+                var build by remember(buildId) {
+                    mutableStateOf<BuildEntity?>(null)
+                }
+                LaunchedEffect(buildId) {
+                    if (buildId != null) {
+                        build = buildRepository.getBuildById(buildId)
+                    }
+                }
+                val updateFactory = remember {
+                    BuildViewModel.Factory(
+                        repository = AlbionRepository(AlbionApiClient.api),
+                        buildRepository = buildRepository
+                    )
+                }
+                val updateViewModel: BuildViewModel = viewModel(
+                    factory = updateFactory
+                )
+                if (build == null) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                } else {
+                    UpdateScreen(
+                        build = build!!,
+                        viewModel = updateViewModel,
+                        buildRepository = buildRepository,
+                        onBack = {
+                            navController.popBackStack()
+                        },
+                        onUpdated = {
+                            navController.popBackStack()
+                        }
+                    )
+                }
+            }
+            composable(
+                route = "${AppRoutes.BUILD_DETAILS}/{buildId}",
+                arguments = listOf(
+                    navArgument("buildId") {
+                        type = NavType.LongType
+                    }
+                )
+            ) { backStackEntry ->
+                val buildId = backStackEntry.arguments?.getLong("buildId")
+                val detailsFactory = remember {
+                    BuildViewModel.Factory(
+                        repository = AlbionRepository(AlbionApiClient.api),
+                        buildRepository = buildRepository
+                    )
+                }
+                val detailsViewModel: BuildViewModel = viewModel(
+                    viewModelStoreOwner = backStackEntry,
+                    factory = detailsFactory
+                )
+                val state by detailsViewModel.uiState.collectAsState()
+                LaunchedEffect(buildId) {
+                    if (buildId != null) {
+                        detailsViewModel.loadSavedBuild(buildId)
+                    }
+                }
+                if (state.isLoadingSavedBuild) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                } else if (state.savedBuildError != null) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        androidx.compose.material3.Text(
+                            text = state.savedBuildError ?: "Could not load build."
+                        )
+                    }
+                } else {
+                    BuildResumeScreen(
+                        viewModel = detailsViewModel,
+                        onBack = {
+                            navController.popBackStack()
+                        },
+                        onConfirm = { },
+                        readOnly = true
+                    )
+                }
+            }
+            }
     }
 }

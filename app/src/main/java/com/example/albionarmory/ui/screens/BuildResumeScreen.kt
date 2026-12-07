@@ -68,6 +68,13 @@ fun BuildResumeScreen(
                 text = if (readOnly) { "Build Data" } else { "Review Build" },
                 style = MaterialTheme.typography.headlineSmall
             )
+            if (!readOnly) {
+                TextButton(onClick = onConfirm) {
+                    Text("Confirm Build", modifier = Modifier.padding(8.dp))
+                }
+            } else {
+                Spacer(modifier = Modifier.padding(8.dp))
+            }
         }
         BoxWithConstraints(
             modifier = Modifier
@@ -144,7 +151,6 @@ fun BuildResumeScreen(
                         mount = state.selectedMount?.let { EquipmentGridItem(it.name, it.icon) },
                         mainHandWeapon = state.selectedWeapon
                     )
-                    ResumeDetailsContent(state = state)
                     if (!readOnly) {
                         Button(
                             onClick = onConfirm,
@@ -153,6 +159,7 @@ fun BuildResumeScreen(
                             Text("Confirm Build")
                         }
                     }
+                    ResumeDetailsContent(state = state)
                 }
             }
         }
@@ -165,65 +172,81 @@ private fun ResumeDetailsContent(
 ) {
     CombinedBonusesSection(bonuses = state.combinedBonuses)
     Text(
-        text = "Item Spells",
+        text = "Item Data",
         style = MaterialTheme.typography.titleLarge
     )
-    EquipmentDetailSection(
-        title = "Weapon",
-        itemName = state.selectedWeapon?.name,
-        spellGroups = state.spellGroups,
-        isLoading = state.isLoadingSpells,
-        error = state.spellsError
-    )
-    EquipmentDetailSection(
-        title = "Off-hand",
-        itemName = state.selectedOffWeapon?.name,
-        isLoading = state.isLoadingOffWeaponStats,
-        error = state.offWeaponStatsError,
-        statsContent = { WeaponStatsContent(state.offWeaponStats) }
-    )
-    EquipmentDetailSection(
-        title = "Helmet",
-        itemName = state.selectedHelmet?.name,
-        spellGroups = state.helmetSpellGroups,
-        isLoading = state.isLoadingHelmetSpells,
-        error = state.helmetSpellsError
-    )
-    EquipmentDetailSection(
-        title = "Chest",
-        itemName = state.selectedChest?.name,
-        spellGroups = state.chestSpellGroups,
-        isLoading = state.isLoadingChestSpells,
-        error = state.chestSpellsError
-    )
-    EquipmentDetailSection(
-        title = "Boots",
-        itemName = state.selectedBoots?.name,
-        spellGroups = state.bootsSpellGroups,
-        isLoading = state.isLoadingBootsSpells,
-        error = state.bootsSpellsError
-    )
-    EquipmentDetailSection(
-        title = "Cape",
-        itemName = state.selectedCape?.name,
-        spellGroups = state.capeSpellGroups,
-        isLoading = state.isLoadingCapeSpells,
-        error = state.capeSpellsError
-    )
-    EquipmentDetailSection(
-        title = "Bag",
-        itemName = state.selectedBag?.name,
-        spellGroups = state.bagSpellGroups,
-        isLoading = state.isLoadingBagSpells,
-        error = state.bagSpellsError
-    )
-    EquipmentDetailSection(
-        title = "Mount",
-        itemName = state.selectedMount?.name,
-        isLoading = state.isLoadingAccessoryStats,
-        error = state.accessoryStatsError,
-        statsContent = { MountStatsContent(state.accessoryStats) }
-    )
+    state.selectedWeapon?.let {
+        EquipmentDetailSection(
+            title = "Weapon",
+            itemName = it.name,
+            spellGroups = state.spellGroups,
+            isLoading = state.isLoadingSpells,
+            error = state.spellsError
+        )
+    }
+    state.selectedOffWeapon?.let {
+        EquipmentDetailSection(
+            title = "Off-hand",
+            itemName = it.name,
+            isLoading = state.isLoadingOffWeaponStats,
+            error = state.offWeaponStatsError,
+            statsContent = { WeaponStatsContent(state.offWeaponStats) }
+        )
+    }
+    state.selectedHelmet?.let {
+        EquipmentDetailSection(
+            title = "Helmet",
+            itemName = it.name,
+            spellGroups = state.helmetSpellGroups,
+            isLoading = state.isLoadingHelmetSpells,
+            error = state.helmetSpellsError
+        )
+    }
+    state.selectedChest?.let {
+        EquipmentDetailSection(
+            title = "Chest",
+            itemName = it.name,
+            spellGroups = state.chestSpellGroups,
+            isLoading = state.isLoadingChestSpells,
+            error = state.chestSpellsError
+        )
+    }
+    state.selectedBoots?.let {
+        EquipmentDetailSection(
+            title = "Boots",
+            itemName = it.name,
+            spellGroups = state.bootsSpellGroups,
+            isLoading = state.isLoadingBootsSpells,
+            error = state.bootsSpellsError
+        )
+    }
+    state.selectedCape?.let {
+        EquipmentDetailSection(
+            title = "Cape",
+            itemName = it.name,
+            spellGroups = state.capeSpellGroups,
+            isLoading = state.isLoadingCapeSpells,
+            error = state.capeSpellsError
+        )
+    }
+    state.selectedBag?.let {
+        EquipmentDetailSection(
+            title = "Bag",
+            itemName = it.name,
+            spellGroups = state.bagSpellGroups,
+            isLoading = state.isLoadingBagSpells,
+            error = state.bagSpellsError
+        )
+    }
+    state.selectedMount?.let {
+        EquipmentDetailSection(
+            title = "Mount",
+            itemName = it.name,
+            isLoading = state.isLoadingAccessoryStats,
+            error = state.accessoryStatsError,
+            statsContent = { MountStatsContent(state.accessoryStats) }
+        )
+    }
 }
 
 @Composable
