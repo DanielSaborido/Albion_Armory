@@ -2,6 +2,7 @@ package com.example.albionarmory.ui.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -58,22 +60,16 @@ fun BuildResumeScreen(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = onBack) {
-                Text("Back", modifier = Modifier.padding(8.dp))
+            OutlinedButton(onClick = onBack) {
+                Text("Back")
             }
-            Text(
-                text = if (readOnly) { "Build Data" } else { "Review Build" },
-                style = MaterialTheme.typography.headlineSmall
-            )
             if (!readOnly) {
-                TextButton(onClick = onConfirm) {
-                    Text("Confirm Build", modifier = Modifier.padding(8.dp))
+                OutlinedButton(onClick = onConfirm) {
+                    Text("Confirm Build")
                 }
-            } else {
-                Spacer(modifier = Modifier.padding(8.dp))
             }
         }
         BoxWithConstraints(

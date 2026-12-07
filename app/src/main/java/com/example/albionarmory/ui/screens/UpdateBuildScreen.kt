@@ -196,10 +196,6 @@ fun UpdateScreen(
                 OutlinedButton(onClick = onBack) {
                     Text("Back")
                 }
-                Text(
-                    text = "Update Build",
-                    style = MaterialTheme.typography.headlineSmall
-                )
                 OutlinedButton(onClick = saveChanges) {
                     Text("Save Changes")
                 }

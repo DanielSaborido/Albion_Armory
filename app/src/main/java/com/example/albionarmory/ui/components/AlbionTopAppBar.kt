@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 @Composable
 fun AlbionTopAppBar(
     darkTheme: Boolean,
+    title: String = "Albion Armory",
     onHomeClick: () -> Unit,
     onThemeToggle: () -> Unit
 ) {
@@ -32,7 +33,7 @@ fun AlbionTopAppBar(
         },
         title = {
             Text(
-                text = "Albion Armory",
+                text = title,
                 style = MaterialTheme.typography.displayLarge,
                 color = MaterialTheme.colorScheme.onPrimary
             )

@@ -1,5 +1,6 @@
 package com.example.albionarmory.ui.screens
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 
@@ -46,6 +48,7 @@ data class BuildSummary(
     val mountIcon: String?
 )
 
+@SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
 fun HomeScreen(
     builds: List<BuildSummary> = emptyList(),
@@ -64,43 +67,106 @@ fun HomeScreen(
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                Text(
-                    text = "My Builds",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-                Text(
-                    text = "${builds.size} saved builds",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+        val isCompactScreen = LocalConfiguration.current.screenWidthDp < 600
+
+        if (isCompactScreen) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                if (builds.isNotEmpty()) {
-                    OutlinedButton(
-                        onClick = {
-                            selectionMode = !selectionMode
-                            selectedBuildIds = emptySet()
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "My Builds",
+                        style = MaterialTheme.typography.headlineMedium
+                    )
+                    Text(
+                        text = "${builds.size} saved builds",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (builds.isNotEmpty()) {
+                        OutlinedButton(
+                            onClick = {
+                                selectionMode = !selectionMode
+                                selectedBuildIds = emptySet()
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                if (selectionMode) "Cancel" else "Delete Builds",
+                                maxLines = 1
+                            )
+                        }
+                    }
+
+                    FilledTonalButton(
+                        onClick = onCreateBuild,
+                        modifier = if (builds.isNotEmpty()) {
+                            Modifier.weight(1f)
+                        } else {
+                            Modifier
                         }
                     ) {
-                        Text(if (selectionMode) "Cancel" else "Delete Builds")
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = null
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text("New build", maxLines = 1)
                     }
                 }
-                FilledTonalButton(onClick = onCreateBuild) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = null
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = "My Builds",
+                        style = MaterialTheme.typography.headlineMedium
                     )
-                    Spacer(Modifier.width(6.dp))
-                    Text("New build")
+                    Text(
+                        text = "${builds.size} saved builds",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (builds.isNotEmpty()) {
+                        OutlinedButton(
+                            onClick = {
+                                selectionMode = !selectionMode
+                                selectedBuildIds = emptySet()
+                            }
+                        ) {
+                            Text(if (selectionMode) "Cancel" else "Delete Builds")
+                        }
+                    }
+
+                    FilledTonalButton(onClick = onCreateBuild) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = null
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text("New build")
+                    }
                 }
             }
         }

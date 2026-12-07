@@ -75,10 +75,6 @@ fun NewBuildScreen(
                 OutlinedButton(onClick = onBack) {
                     Text("Back")
                 }
-                Text(
-                    text = "New Build",
-                    style = MaterialTheme.typography.headlineSmall
-                )
                 OutlinedButton(onClick = onReviewBuild) {
                     Text("Review Build")
                 }
