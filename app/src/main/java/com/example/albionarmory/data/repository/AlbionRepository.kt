@@ -1,13 +1,9 @@
 package com.example.albionarmory.data.repository
 
-import com.example.albionarmory.data.remote.AccessoryData
-import com.example.albionarmory.data.remote.AccessoryStatsData
 import com.example.albionarmory.data.remote.AlbionApi
 import com.example.albionarmory.data.remote.CategoryData
-import com.example.albionarmory.data.remote.WeaponData
-import com.example.albionarmory.data.remote.WeaponStatsData
-import com.example.albionarmory.data.remote.ArmorData
-import com.example.albionarmory.data.remote.ArmorStatsData
+import com.example.albionarmory.data.remote.ItemData
+import com.example.albionarmory.data.remote.ItemStatsData
 import com.example.albionarmory.data.remote.SpellGroupData
 
 class AlbionRepository(
@@ -29,17 +25,17 @@ class AlbionRepository(
         categoryId: Int? = null,
         subcategoryId: Int? = null,
         tier: Int? = null
-    ): List<WeaponData> {
+    ): List<ItemData> {
         return api.getWeapons(
             categoryId = categoryId,
             subcategoryId = subcategoryId,
             tier = tier
         ).data
     }
-    suspend fun getWeaponById(weaponId: Int): WeaponData? {
+    suspend fun getWeaponById(weaponId: Int): ItemData? {
         return getWeapons().firstOrNull { it.id == weaponId }
     }
-    suspend fun getT4Weapons(subcategoryId: Int): List<WeaponData> {
+    suspend fun getT4Weapons(subcategoryId: Int): List<ItemData> {
         return getWeapons(
             subcategoryId = subcategoryId,
             tier = 4
@@ -48,7 +44,7 @@ class AlbionRepository(
     suspend fun getWeaponSpells(weaponId: Int): List<SpellGroupData> {
         return api.getWeaponSpells(weaponId).data
     }
-    suspend fun getWeaponStats(weaponId: Int): List<WeaponStatsData> {
+    suspend fun getWeaponStats(weaponId: Int): List<ItemStatsData> {
         return api.getWeaponStats(weaponId).data
     }
 
@@ -57,17 +53,17 @@ class AlbionRepository(
         categoryId: Int? = null,
         subcategoryId: Int? = null,
         tier: Int? = null
-    ): List<ArmorData> {
+    ): List<ItemData> {
         return api.getArmors(
             categoryId = categoryId,
             subcategoryId = subcategoryId,
             tier = tier
         ).data
     }
-    suspend fun getArmorById(armorId: Int): ArmorData? {
+    suspend fun getArmorById(armorId: Int): ItemData? {
         return getArmors().firstOrNull { it.id == armorId }
     }
-    suspend fun getT4Armors(subcategoryId: Int): List<ArmorData> {
+    suspend fun getT4Armors(subcategoryId: Int): List<ItemData> {
         return getArmors(
             subcategoryId = subcategoryId,
             tier = 4
@@ -76,7 +72,7 @@ class AlbionRepository(
     suspend fun getArmorSpells(armorId: Int): List<SpellGroupData> {
         return api.getArmorSpells(armorId).data
     }
-    suspend fun getArmorStats(armorId: Int): List<ArmorStatsData> {
+    suspend fun getArmorStats(armorId: Int): List<ItemStatsData> {
         return api.getArmorStats(armorId).data
     }
 
@@ -85,20 +81,20 @@ class AlbionRepository(
         categoryId: Int? = null,
         subcategoryId: Int? = null,
         tier: Int? = null
-    ): List<AccessoryData> {
+    ): List<ItemData> {
         return api.getAccessories(
             categoryId = categoryId,
             subcategoryId = subcategoryId,
             tier = tier
         ).data
     }
-    suspend fun getAccessoryById(accessoryId: Int): AccessoryData? {
+    suspend fun getAccessoryById(accessoryId: Int): ItemData? {
         return getAccessories().firstOrNull { it.id == accessoryId }
     }
     suspend fun getAccessorySpells(accessoryId: Int): List<SpellGroupData> {
         return api.getAccessorySpells(accessoryId).data
     }
-    suspend fun getAccessoryStats(accessoryId: Int): List<AccessoryStatsData> {
+    suspend fun getAccessoryStats(accessoryId: Int): List<ItemStatsData> {
         return api.getAccessoryStats(accessoryId).data
     }
 }

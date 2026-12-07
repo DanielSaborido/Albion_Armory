@@ -14,7 +14,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -29,14 +28,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.albionarmory.data.local.entity.BuildEntity
 import com.example.albionarmory.data.repository.BuildRepository
-import com.example.albionarmory.ui.components.AccessoryPieceSlot
-import com.example.albionarmory.ui.components.AccessorySelectionContent
-import com.example.albionarmory.ui.components.ArmorPieceSlot
-import com.example.albionarmory.ui.components.ArmorSelectionContent
+import com.example.albionarmory.ui.components.EquipSlot
 import com.example.albionarmory.ui.components.EquipmentGrid
 import com.example.albionarmory.ui.components.EquipmentGridItem
-import com.example.albionarmory.ui.components.WeaponPieceSlot
-import com.example.albionarmory.ui.components.WeaponSelectionContent
+import com.example.albionarmory.ui.components.SlotSelectionContent
 import kotlinx.coroutines.launch
 
 enum class BuildEquipmentSlot {
@@ -75,18 +70,18 @@ fun UpdateScreen(
 
     LaunchedEffect(
         selectedSlot,
-        state.selectedWeapon?.id,
-        state.selectedOffWeapon?.id,
-        state.selectedHelmet?.id,
-        state.selectedChest?.id,
-        state.selectedBoots?.id,
-        state.selectedCape?.id,
-        state.selectedBag?.id,
-        state.selectedMount?.id
+        state[EquipSlot.MAIN_HAND].item?.id,
+        state[EquipSlot.OFF_HAND].item?.id,
+        state[EquipSlot.HELMET].item?.id,
+        state[EquipSlot.CHEST].item?.id,
+        state[EquipSlot.BOOTS].item?.id,
+        state[EquipSlot.CAPE].item?.id,
+        state[EquipSlot.BAG].item?.id,
+        state[EquipSlot.MOUNT].item?.id
     ) {
         updatedBuild = when (selectedSlot) {
             BuildEquipmentSlot.WEAPON -> {
-                state.selectedWeapon?.let {
+                state[EquipSlot.MAIN_HAND].item?.let {
                     updatedBuild.copy(
                         firstHand = it.name,
                         firstHandId = it.id,
@@ -95,7 +90,7 @@ fun UpdateScreen(
                 } ?: updatedBuild
             }
             BuildEquipmentSlot.OFF_WEAPON -> {
-                state.selectedOffWeapon?.let {
+                state[EquipSlot.OFF_HAND].item?.let {
                     updatedBuild.copy(
                         secondHand = it.name,
                         secondHandId = it.id,
@@ -104,7 +99,7 @@ fun UpdateScreen(
                 } ?: updatedBuild
             }
             BuildEquipmentSlot.HELMET -> {
-                state.selectedHelmet?.let {
+                state[EquipSlot.HELMET].item?.let {
                     updatedBuild.copy(
                         head = it.name,
                         headId = it.id,
@@ -113,7 +108,7 @@ fun UpdateScreen(
                 } ?: updatedBuild
             }
             BuildEquipmentSlot.CHEST -> {
-                state.selectedChest?.let {
+                state[EquipSlot.CHEST].item?.let {
                     updatedBuild.copy(
                         chest = it.name,
                         chestId = it.id,
@@ -122,7 +117,7 @@ fun UpdateScreen(
                 } ?: updatedBuild
             }
             BuildEquipmentSlot.BOOTS -> {
-                state.selectedBoots?.let {
+                state[EquipSlot.BOOTS].item?.let {
                     updatedBuild.copy(
                         boots = it.name,
                         bootsId = it.id,
@@ -131,7 +126,7 @@ fun UpdateScreen(
                 } ?: updatedBuild
             }
             BuildEquipmentSlot.CAPE -> {
-                state.selectedCape?.let {
+                state[EquipSlot.CAPE].item?.let {
                     updatedBuild.copy(
                         cape = it.name,
                         capeId = it.id,
@@ -140,7 +135,7 @@ fun UpdateScreen(
                 } ?: updatedBuild
             }
             BuildEquipmentSlot.BAG -> {
-                state.selectedBag?.let {
+                state[EquipSlot.BAG].item?.let {
                     updatedBuild.copy(
                         bag = it.name,
                         bagId = it.id,
@@ -149,7 +144,7 @@ fun UpdateScreen(
                 } ?: updatedBuild
             }
             BuildEquipmentSlot.MOUNT -> {
-                state.selectedMount?.let {
+                state[EquipSlot.MOUNT].item?.let {
                     updatedBuild.copy(
                         mount = it.name,
                         mountId = it.id,
@@ -232,7 +227,7 @@ fun UpdateScreen(
                             onSlotSelected = { slotName ->
                                 selectedSlot = BuildEquipmentSlot.valueOf(slotName)
                             },
-                            mainHandWeapon = state.selectedWeapon
+                            mainHandWeapon = state[EquipSlot.MAIN_HAND].item
                         )
                         if (saveError != null) {
                             Text(
@@ -291,7 +286,7 @@ fun UpdateScreen(
                         onSlotSelected = { slotName ->
                             selectedSlot = BuildEquipmentSlot.valueOf(slotName)
                         },
-                        mainHandWeapon = state.selectedWeapon
+                        mainHandWeapon = state[EquipSlot.MAIN_HAND].item
                     )
                     Text(
                         text = "Select equipment to change",
@@ -332,59 +327,59 @@ private fun UpdateEquipmentPicker(
 ) {
     when (selectedSlot) {
         BuildEquipmentSlot.WEAPON -> {
-            WeaponSelectionContent(
+            SlotSelectionContent(
                 state = state,
                 viewModel = viewModel,
-                slot = WeaponPieceSlot.FIRST_HAND
+                slot = EquipSlot.MAIN_HAND
             )
         }
         BuildEquipmentSlot.OFF_WEAPON -> {
-            WeaponSelectionContent(
+            SlotSelectionContent(
                 state = state,
                 viewModel = viewModel,
-                slot = WeaponPieceSlot.OFF_HAND
+                slot = EquipSlot.OFF_HAND
             )
         }
         BuildEquipmentSlot.HELMET -> {
-            ArmorSelectionContent(
+            SlotSelectionContent(
                 state = state,
                 viewModel = viewModel,
-                slot = ArmorPieceSlot.HELMET
+                slot = EquipSlot.HELMET
             )
         }
         BuildEquipmentSlot.CHEST -> {
-            ArmorSelectionContent(
+            SlotSelectionContent(
                 state = state,
                 viewModel = viewModel,
-                slot = ArmorPieceSlot.CHEST
+                slot = EquipSlot.CHEST
             )
         }
         BuildEquipmentSlot.BOOTS -> {
-            ArmorSelectionContent(
+            SlotSelectionContent(
                 state = state,
                 viewModel = viewModel,
-                slot = ArmorPieceSlot.BOOTS
+                slot = EquipSlot.BOOTS
             )
         }
         BuildEquipmentSlot.CAPE -> {
-            AccessorySelectionContent(
+            SlotSelectionContent(
                 state = state,
                 viewModel = viewModel,
-                slot = AccessoryPieceSlot.CAPE
+                slot = EquipSlot.CAPE
             )
         }
         BuildEquipmentSlot.BAG -> {
-            AccessorySelectionContent(
+            SlotSelectionContent(
                 state = state,
                 viewModel = viewModel,
-                slot = AccessoryPieceSlot.BAG
+                slot = EquipSlot.BAG
             )
         }
         BuildEquipmentSlot.MOUNT -> {
-            AccessorySelectionContent(
+            SlotSelectionContent(
                 state = state,
                 viewModel = viewModel,
-                slot = AccessoryPieceSlot.MOUNT
+                slot = EquipSlot.MOUNT
             )
         }
         null -> {

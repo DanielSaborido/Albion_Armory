@@ -15,14 +15,10 @@ import com.example.albionarmory.data.local.AlbionDatabase
 import com.example.albionarmory.data.remote.AlbionApiClient
 import com.example.albionarmory.data.repository.AlbionRepository
 import com.example.albionarmory.data.repository.BuildRepository
-import com.example.albionarmory.ui.components.AccessoryPieceSlot
-import com.example.albionarmory.ui.components.AccessorySelectionContent
-import com.example.albionarmory.ui.components.ArmorPieceSlot
-import com.example.albionarmory.ui.components.ArmorSelectionContent
+import com.example.albionarmory.ui.components.EquipSlot
 import com.example.albionarmory.ui.components.EquipmentGrid
 import com.example.albionarmory.ui.components.EquipmentGridItem
-import com.example.albionarmory.ui.components.WeaponPieceSlot
-import com.example.albionarmory.ui.components.WeaponSelectionContent
+import com.example.albionarmory.ui.components.SlotSelectionContent
 
 @Composable
 fun NewBuildRoute(
@@ -171,19 +167,19 @@ private fun NewBuildEquipmentGrid(
     onSlotSelected: (BuildEquipmentSlot) -> Unit
 ) {
     EquipmentGrid(
-        weapon = state.selectedWeapon?.let { EquipmentGridItem(it.name, it.icon) },
-        offWeapon = state.selectedOffWeapon?.let { EquipmentGridItem(it.name, it.icon) },
-        helmet = state.selectedHelmet?.let { EquipmentGridItem(it.name, it.icon) },
-        chest = state.selectedChest?.let { EquipmentGridItem(it.name, it.icon) },
-        boots = state.selectedBoots?.let { EquipmentGridItem(it.name, it.icon) },
-        cape = state.selectedCape?.let { EquipmentGridItem(it.name, it.icon) },
-        bag = state.selectedBag?.let { EquipmentGridItem(it.name, it.icon) },
-        mount = state.selectedMount?.let { EquipmentGridItem(it.name, it.icon) },
+        weapon = state[EquipSlot.MAIN_HAND].item?.let { EquipmentGridItem(it.name, it.icon) },
+        offWeapon = state[EquipSlot.OFF_HAND].item?.let { EquipmentGridItem(it.name, it.icon) },
+        helmet = state[EquipSlot.HELMET].item?.let { EquipmentGridItem(it.name, it.icon) },
+        chest = state[EquipSlot.CHEST].item?.let { EquipmentGridItem(it.name, it.icon) },
+        boots = state[EquipSlot.BOOTS].item?.let { EquipmentGridItem(it.name, it.icon) },
+        cape = state[EquipSlot.CAPE].item?.let { EquipmentGridItem(it.name, it.icon) },
+        bag = state[EquipSlot.BAG].item?.let { EquipmentGridItem(it.name, it.icon) },
+        mount = state[EquipSlot.MOUNT].item?.let { EquipmentGridItem(it.name, it.icon) },
         selectedSlot = selectedSlot?.name,
         onSlotSelected = { slotName ->
             onSlotSelected(BuildEquipmentSlot.valueOf(slotName))
         },
-        mainHandWeapon = state.selectedWeapon
+        mainHandWeapon = state[EquipSlot.MAIN_HAND].item
     )
 }
 
@@ -195,59 +191,59 @@ private fun NewBuildEquipmentPicker(
 ) {
     when (selectedSlot) {
         BuildEquipmentSlot.WEAPON -> {
-            WeaponSelectionContent(
+            SlotSelectionContent(
                 state = state,
                 viewModel = viewModel,
-                slot = WeaponPieceSlot.FIRST_HAND
+                slot = EquipSlot.MAIN_HAND
             )
         }
         BuildEquipmentSlot.OFF_WEAPON -> {
-            WeaponSelectionContent(
+            SlotSelectionContent(
                 state = state,
                 viewModel = viewModel,
-                slot = WeaponPieceSlot.OFF_HAND
+                slot = EquipSlot.OFF_HAND
             )
         }
         BuildEquipmentSlot.HELMET -> {
-            ArmorSelectionContent(
+            SlotSelectionContent(
                 state = state,
                 viewModel = viewModel,
-                slot = ArmorPieceSlot.HELMET
+                slot = EquipSlot.HELMET
             )
         }
         BuildEquipmentSlot.CHEST -> {
-            ArmorSelectionContent(
+            SlotSelectionContent(
                 state = state,
                 viewModel = viewModel,
-                slot = ArmorPieceSlot.CHEST
+                slot = EquipSlot.CHEST
             )
         }
         BuildEquipmentSlot.BOOTS -> {
-            ArmorSelectionContent(
+            SlotSelectionContent(
                 state = state,
                 viewModel = viewModel,
-                slot = ArmorPieceSlot.BOOTS
+                slot = EquipSlot.BOOTS
             )
         }
         BuildEquipmentSlot.CAPE -> {
-            AccessorySelectionContent(
+            SlotSelectionContent(
                 state = state,
                 viewModel = viewModel,
-                slot = AccessoryPieceSlot.CAPE
+                slot = EquipSlot.CAPE
             )
         }
         BuildEquipmentSlot.BAG -> {
-            AccessorySelectionContent(
+            SlotSelectionContent(
                 state = state,
                 viewModel = viewModel,
-                slot = AccessoryPieceSlot.BAG
+                slot = EquipSlot.BAG
             )
         }
         BuildEquipmentSlot.MOUNT -> {
-            AccessorySelectionContent(
+            SlotSelectionContent(
                 state = state,
                 viewModel = viewModel,
-                slot = AccessoryPieceSlot.MOUNT
+                slot = EquipSlot.MOUNT
             )
         }
         null -> {

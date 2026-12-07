@@ -17,7 +17,7 @@ interface AlbionApi {
         @Query("category_id") categoryId: Int? = null,
         @Query("subcategory_id") subcategoryId: Int? = null,
         @Query("tier") tier: Int? = null
-    ): ApiResponse<List<WeaponData>>
+    ): ApiResponse<List<ItemData>>
 
     @GET("spells/weapon/{weapon_id}")
     suspend fun getWeaponSpells(
@@ -27,7 +27,7 @@ interface AlbionApi {
     @GET("weapon-stats/weapon/{weapon_id}")
     suspend fun getWeaponStats(
         @Path("weapon_id") weaponId: Int
-    ): ApiResponse<List<WeaponStatsData>>
+    ): ApiResponse<List<ItemStatsData>>
 
     // Armors
     @GET("armors")
@@ -35,7 +35,7 @@ interface AlbionApi {
         @Query("category_id") categoryId: Int? = null,
         @Query("subcategory_id") subcategoryId: Int? = null,
         @Query("tier") tier: Int? = null
-    ): ApiResponse<List<ArmorData>>
+    ): ApiResponse<List<ItemData>>
 
     @GET("spells/armor/{armor_id}")
     suspend fun getArmorSpells(
@@ -45,7 +45,7 @@ interface AlbionApi {
     @GET("armor-stats/armor/{armor_id}")
     suspend fun getArmorStats(
         @Path("armor_id") armorId: Int
-    ): ApiResponse<List<ArmorStatsData>>
+    ): ApiResponse<List<ItemStatsData>>
 
     // Accessories
     @GET("accessories")
@@ -53,7 +53,7 @@ interface AlbionApi {
         @Query("category_id") categoryId: Int? = null,
         @Query("subcategory_id") subcategoryId: Int? = null,
         @Query("tier") tier: Int? = null
-    ): ApiResponse<List<AccessoryData>>
+    ): ApiResponse<List<ItemData>>
 
     @GET("spells/accessory/{accessory_id}")
     suspend fun getAccessorySpells(
@@ -63,5 +63,5 @@ interface AlbionApi {
     @GET("accessory-stats/accessory/{accessory_id}")
     suspend fun getAccessoryStats(
         @Path("accessory_id") accessoryId: Int
-    ): ApiResponse<List<AccessoryStatsData>>
+    ): ApiResponse<List<ItemStatsData>>
 }

@@ -20,7 +20,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.example.albionarmory.data.remote.WeaponData
+import com.example.albionarmory.data.remote.ItemData
 
 data class EquipmentGridItem(
     val name: String?,
@@ -40,7 +40,7 @@ fun EquipmentGrid(
     selectedSlot: String? = null,
     onSlotSelected: ((String) -> Unit)? = null,
     offWeapon: EquipmentGridItem? = null,
-    mainHandWeapon: WeaponData? = null
+    mainHandWeapon: ItemData? = null
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),

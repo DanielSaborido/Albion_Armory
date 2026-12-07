@@ -28,6 +28,7 @@ import com.example.albionarmory.data.remote.AlbionApiClient
 import com.example.albionarmory.data.repository.AlbionRepository
 import com.example.albionarmory.data.repository.BuildRepository
 import com.example.albionarmory.ui.components.AlbionTopAppBar
+import com.example.albionarmory.ui.components.Load
 import com.example.albionarmory.ui.screens.BuildResumeScreen
 import com.example.albionarmory.ui.screens.HomeScreen
 import com.example.albionarmory.ui.screens.HomeViewModel
@@ -138,8 +139,8 @@ fun AppNavigation(
                     factory = factory
                 )
                 val buildState by viewModel.uiState.collectAsState()
-                LaunchedEffect(buildState.savedBuildId) {
-                    if (buildState.savedBuildId != null) {
+                LaunchedEffect(buildState.saveBuild) {
+                    if (buildState.saveBuild is Load.Success) {
                         navController.navigate(AppRoutes.HOME) {
                             popUpTo(AppRoutes.HOME) {
                                 inclusive = false
@@ -230,31 +231,43 @@ fun AppNavigation(
                         detailsViewModel.loadSavedBuild(buildId)
                     }
                 }
-                if (state.isLoadingSavedBuild) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
+                when (val savedBuild = state.savedBuild) {
+                    is Load.Loading -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
                     }
-                } else if (state.savedBuildError != null) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        androidx.compose.material3.Text(
-                            text = state.savedBuildError ?: "Could not load build."
+                    is Load.Error -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            androidx.compose.material3.Text(
+                                text = savedBuild.message
+                            )
+                        }
+                    }
+                    is Load.Success -> {
+                        BuildResumeScreen(
+                            viewModel = detailsViewModel,
+                            onBack = {
+                                navController.popBackStack()
+                            },
+                            onConfirm = {},
+                            readOnly = true
                         )
                     }
-                } else {
-                    BuildResumeScreen(
-                        viewModel = detailsViewModel,
-                        onBack = {
-                            navController.popBackStack()
-                        },
-                        onConfirm = { },
-                        readOnly = true
-                    )
+                    is Load.Idle -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
                 }
             }
         }

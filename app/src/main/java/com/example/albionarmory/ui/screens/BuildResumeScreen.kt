@@ -2,7 +2,6 @@ package com.example.albionarmory.ui.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,7 +22,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,12 +34,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.example.albionarmory.data.remote.AccessoryStatsData
 import com.example.albionarmory.data.remote.EquipmentBonus
+import com.example.albionarmory.data.remote.ItemStatsData
 import com.example.albionarmory.data.remote.SpellGroupData
-import com.example.albionarmory.data.remote.WeaponStatsData
+import com.example.albionarmory.ui.components.EquipSlot
 import com.example.albionarmory.ui.components.EquipmentGrid
 import com.example.albionarmory.ui.components.EquipmentGridItem
+import com.example.albionarmory.ui.components.Load
+import com.example.albionarmory.ui.components.dataOrNull
 
 @Composable
 fun BuildResumeScreen(
@@ -96,15 +96,15 @@ fun BuildResumeScreen(
                             style = MaterialTheme.typography.titleLarge
                         )
                         EquipmentGrid(
-                            bag = state.selectedBag?.let { EquipmentGridItem(it.name, it.icon) },
-                            helmet = state.selectedHelmet?.let { EquipmentGridItem(it.name, it.icon) },
-                            cape = state.selectedCape?.let { EquipmentGridItem(it.name, it.icon) },
-                            weapon = state.selectedWeapon?.let { EquipmentGridItem(it.name, it.icon) },
-                            offWeapon = state.selectedOffWeapon?.let { EquipmentGridItem(it.name, it.icon) },
-                            chest = state.selectedChest?.let { EquipmentGridItem(it.name, it.icon) },
-                            boots = state.selectedBoots?.let { EquipmentGridItem(it.name, it.icon) },
-                            mount = state.selectedMount?.let { EquipmentGridItem(it.name, it.icon) },
-                            mainHandWeapon = state.selectedWeapon
+                            weapon = state[EquipSlot.MAIN_HAND].item?.let { EquipmentGridItem(it.name, it.icon) },
+                            offWeapon = state[EquipSlot.OFF_HAND].item?.let { EquipmentGridItem(it.name, it.icon) },
+                            helmet = state[EquipSlot.HELMET].item?.let { EquipmentGridItem(it.name, it.icon) },
+                            chest = state[EquipSlot.CHEST].item?.let { EquipmentGridItem(it.name, it.icon) },
+                            boots = state[EquipSlot.BOOTS].item?.let { EquipmentGridItem(it.name, it.icon) },
+                            cape = state[EquipSlot.CAPE].item?.let { EquipmentGridItem(it.name, it.icon) },
+                            bag = state[EquipSlot.BAG].item?.let { EquipmentGridItem(it.name, it.icon) },
+                            mount = state[EquipSlot.MOUNT].item?.let { EquipmentGridItem(it.name, it.icon) },
+                            mainHandWeapon = state[EquipSlot.MAIN_HAND].item
                         )
                         if (!readOnly) {
                             Button(
@@ -137,15 +137,15 @@ fun BuildResumeScreen(
                         style = MaterialTheme.typography.titleLarge
                     )
                     EquipmentGrid(
-                        bag = state.selectedBag?.let { EquipmentGridItem(it.name, it.icon) },
-                        helmet = state.selectedHelmet?.let { EquipmentGridItem(it.name, it.icon) },
-                        cape = state.selectedCape?.let { EquipmentGridItem(it.name, it.icon) },
-                        weapon = state.selectedWeapon?.let { EquipmentGridItem(it.name, it.icon) },
-                        offWeapon = state.selectedOffWeapon?.let { EquipmentGridItem(it.name, it.icon) },
-                        chest = state.selectedChest?.let { EquipmentGridItem(it.name, it.icon) },
-                        boots = state.selectedBoots?.let { EquipmentGridItem(it.name, it.icon) },
-                        mount = state.selectedMount?.let { EquipmentGridItem(it.name, it.icon) },
-                        mainHandWeapon = state.selectedWeapon
+                        weapon = state[EquipSlot.MAIN_HAND].item?.let { EquipmentGridItem(it.name, it.icon) },
+                        offWeapon = state[EquipSlot.OFF_HAND].item?.let { EquipmentGridItem(it.name, it.icon) },
+                        helmet = state[EquipSlot.HELMET].item?.let { EquipmentGridItem(it.name, it.icon) },
+                        chest = state[EquipSlot.CHEST].item?.let { EquipmentGridItem(it.name, it.icon) },
+                        boots = state[EquipSlot.BOOTS].item?.let { EquipmentGridItem(it.name, it.icon) },
+                        cape = state[EquipSlot.CAPE].item?.let { EquipmentGridItem(it.name, it.icon) },
+                        bag = state[EquipSlot.BAG].item?.let { EquipmentGridItem(it.name, it.icon) },
+                        mount = state[EquipSlot.MOUNT].item?.let { EquipmentGridItem(it.name, it.icon) },
+                        mainHandWeapon = state[EquipSlot.MAIN_HAND].item
                     )
                     if (!readOnly) {
                         Button(
@@ -171,76 +171,76 @@ private fun ResumeDetailsContent(
         text = "Item Data",
         style = MaterialTheme.typography.titleLarge
     )
-    state.selectedWeapon?.let {
+    state[EquipSlot.MAIN_HAND].item?.let {
         EquipmentDetailSection(
             title = "Weapon",
             itemName = it.name,
-            spellGroups = state.spellGroups,
-            isLoading = state.isLoadingSpells,
-            error = state.spellsError
+            spellGroups = state[EquipSlot.MAIN_HAND].spells.dataOrNull.orEmpty(),
+            isLoading = state.slots.values.any { it.stats is Load.Loading },
+            error = state.slots.values.any { it.stats is Load.Error }
         )
     }
-    state.selectedOffWeapon?.let {
+    state[EquipSlot.OFF_HAND].item?.let {
         EquipmentDetailSection(
             title = "Off-hand",
             itemName = it.name,
-            isLoading = state.isLoadingOffWeaponStats,
-            error = state.offWeaponStatsError,
-            statsContent = { WeaponStatsContent(state.offWeaponStats) }
+            isLoading = state.slots.values.any { it.stats is Load.Loading },
+            error = state.slots.values.any { it.stats is Load.Error },
+            statsContent = { ItemStatsContent(state[EquipSlot.OFF_HAND].stats.dataOrNull.orEmpty()) }
         )
     }
-    state.selectedHelmet?.let {
+    state[EquipSlot.HELMET].item?.let {
         EquipmentDetailSection(
             title = "Helmet",
             itemName = it.name,
-            spellGroups = state.helmetSpellGroups,
-            isLoading = state.isLoadingHelmetSpells,
-            error = state.helmetSpellsError
+            spellGroups = state[EquipSlot.HELMET].spells.dataOrNull.orEmpty(),
+            isLoading = state.slots.values.any { it.stats is Load.Loading },
+            error = state.slots.values.any { it.stats is Load.Error }
         )
     }
-    state.selectedChest?.let {
+    state[EquipSlot.CHEST].item?.let {
         EquipmentDetailSection(
             title = "Chest",
             itemName = it.name,
-            spellGroups = state.chestSpellGroups,
-            isLoading = state.isLoadingChestSpells,
-            error = state.chestSpellsError
+            spellGroups = state[EquipSlot.CHEST].spells.dataOrNull.orEmpty(),
+            isLoading = state.slots.values.any { it.stats is Load.Loading },
+            error = state.slots.values.any { it.stats is Load.Error }
         )
     }
-    state.selectedBoots?.let {
+    state[EquipSlot.BOOTS].item?.let {
         EquipmentDetailSection(
             title = "Boots",
             itemName = it.name,
-            spellGroups = state.bootsSpellGroups,
-            isLoading = state.isLoadingBootsSpells,
-            error = state.bootsSpellsError
+            spellGroups = state[EquipSlot.BOOTS].spells.dataOrNull.orEmpty(),
+            isLoading = state.slots.values.any { it.stats is Load.Loading },
+            error = state.slots.values.any { it.stats is Load.Error }
         )
     }
-    state.selectedCape?.let {
+    state[EquipSlot.CAPE].item?.let {
         EquipmentDetailSection(
             title = "Cape",
             itemName = it.name,
-            spellGroups = state.capeSpellGroups,
-            isLoading = state.isLoadingCapeSpells,
-            error = state.capeSpellsError
+            spellGroups = state[EquipSlot.CAPE].spells.dataOrNull.orEmpty(),
+            isLoading = state.slots.values.any { it.stats is Load.Loading },
+            error = state.slots.values.any { it.stats is Load.Error }
         )
     }
-    state.selectedBag?.let {
+    state[EquipSlot.BAG].item?.let {
         EquipmentDetailSection(
             title = "Bag",
             itemName = it.name,
-            spellGroups = state.bagSpellGroups,
-            isLoading = state.isLoadingBagSpells,
-            error = state.bagSpellsError
+            spellGroups = state[EquipSlot.BAG].spells.dataOrNull.orEmpty(),
+            isLoading = state.slots.values.any { it.stats is Load.Loading },
+            error = state.slots.values.any { it.stats is Load.Error }
         )
     }
-    state.selectedMount?.let {
+    state[EquipSlot.MOUNT].item?.let {
         EquipmentDetailSection(
             title = "Mount",
             itemName = it.name,
-            isLoading = state.isLoadingAccessoryStats,
-            error = state.accessoryStatsError,
-            statsContent = { MountStatsContent(state.accessoryStats) }
+            isLoading = state.slots.values.any { it.stats is Load.Loading },
+            error = state.slots.values.any { it.stats is Load.Error },
+            statsContent = { ItemStatsContent(state[EquipSlot.MOUNT].stats.dataOrNull.orEmpty()) }
         )
     }
 }
@@ -303,8 +303,8 @@ private fun EquipmentDetailSection(
     itemName: String?,
     spellGroups: List<SpellGroupData> = emptyList(),
     isLoading: Boolean = false,
-    error: String? = null,
-    statsContent: (@Composable () -> Unit)? = null
+    error: Boolean = false,
+    statsContent: @Composable (() -> Unit)? = null
 ) {
     var expanded by rememberSaveable(title) { mutableStateOf(false) }
 
@@ -349,8 +349,8 @@ private fun EquipmentDetailSection(
                     isLoading -> CircularProgressIndicator(
                         modifier = Modifier.size(24.dp)
                     )
-                    error != null -> Text(
-                        text = error,
+                    error -> Text(
+                        text = "error",
                         color = MaterialTheme.colorScheme.error
                     )
                     statsContent != null -> statsContent()
@@ -404,30 +404,8 @@ private fun SpellGroupsContent(spellGroups: List<SpellGroupData>) {
 }
 
 @Composable
-private fun WeaponStatsContent(offWeaponStats: List<WeaponStatsData>) {
-    val firstStats = offWeaponStats
-        .firstOrNull()
-        ?.stats
-        ?.firstOrNull()
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (firstStats == null) {
-            Text("No stats available.")
-        } else {
-            firstStats.stats.forEach { stat ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(stat.name)
-                    Text(stat.value)
-                }
-            }
-        }
-    }
-}
-@Composable
-private fun MountStatsContent(hoseStats: List<AccessoryStatsData>) {
-    val firstStats = hoseStats
+private fun ItemStatsContent(itemStats: List<ItemStatsData>) {
+    val firstStats = itemStats
         .firstOrNull()
         ?.stats
         ?.firstOrNull()
