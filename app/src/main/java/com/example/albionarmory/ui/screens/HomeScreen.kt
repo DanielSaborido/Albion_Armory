@@ -14,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
@@ -397,8 +398,24 @@ fun HomeScreen(
                                         pair.forEach { item ->
                                             EquipmentPreviewItem(
                                                 slot = item.first,
-                                                itemName = item.second,
-                                                iconUrl = item.third,
+                                                itemName = if (
+                                                    item.first == "Off Hand" &&
+                                                    build.weaponIcon?.contains("_2H_", ignoreCase = true) == true
+                                                ) {
+                                                    build.weaponName
+                                                } else {
+                                                    item.second
+                                                },
+                                                iconUrl = if (
+                                                    item.first == "Off Hand" &&
+                                                    build.weaponIcon?.contains("_2H_", ignoreCase = true) == true
+                                                ) {
+                                                    build.weaponIcon
+                                                } else {
+                                                    item.third
+                                                },
+                                                isUnavailable = item.first == "Off Hand" &&
+                                                        build.weaponIcon?.contains("_2H_", ignoreCase = true) == true,
                                                 modifier = Modifier.weight(1f)
                                             )
                                         }
@@ -483,7 +500,8 @@ private fun EquipmentPreviewItem(
     slot: String,
     itemName: String?,
     iconUrl: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isUnavailable: Boolean = false
 ) {
     Row(
         modifier = modifier.padding(vertical = 6.dp),
@@ -493,7 +511,9 @@ private fun EquipmentPreviewItem(
             AsyncImage(
                 model = iconUrl,
                 contentDescription = itemName,
-                modifier = Modifier.size(40.dp),
+                modifier = Modifier
+                    .size(40.dp)
+                    .alpha(if (isUnavailable) 0.75f else 1f),
                 contentScale = ContentScale.Fit
             )
         } else {
@@ -511,7 +531,12 @@ private fun EquipmentPreviewItem(
             Text(
                 text = itemName ?: "Not selected",
                 style = MaterialTheme.typography.bodySmall,
-                maxLines = 2
+                maxLines = 2,
+                color = if (isUnavailable) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                }
             )
         }
     }
