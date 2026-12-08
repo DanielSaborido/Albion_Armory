@@ -2,12 +2,14 @@ package com.example.albionarmory.ui.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.albionarmory.data.remote.ItemData
@@ -26,6 +30,9 @@ data class EquipmentGridItem(
     val name: String?,
     val icon: String?
 )
+
+private val GridSpacing = 8.dp
+private const val COLUMNS = 3
 
 @Composable
 fun EquipmentGrid(
@@ -40,51 +47,58 @@ fun EquipmentGrid(
     selectedSlot: String? = null,
     onSlotSelected: ((String) -> Unit)? = null,
     offWeapon: EquipmentGridItem? = null,
-    mainHandWeapon: ItemData? = null
+    mainHandWeapon: ItemData? = null,
+    maxSlotSize: Dp = 120.dp
 ) {
-    Column(
+    val isTwoHanded = mainHandWeapon?.identifier?.contains("_2H_") == true
+    val maxGridWidth = maxSlotSize * COLUMNS + GridSpacing * (COLUMNS - 1)
+
+    Box(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        contentAlignment = Alignment.TopCenter
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        Column(
+            modifier = Modifier
+                .widthIn(max = maxGridWidth)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(GridSpacing)
         ) {
-            EquipmentSlot("Bag", "BAG", bag, selectedSlot, Modifier.weight(1f), onSlotSelected)
-            EquipmentSlot("Head", "HELMET", helmet, selectedSlot, Modifier.weight(1f), onSlotSelected)
-            EquipmentSlot("Cape", "CAPE", cape, selectedSlot, Modifier.weight(1f), onSlotSelected)
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            EquipmentSlot("Main hand", "WEAPON", weapon, selectedSlot, Modifier.weight(1f), onSlotSelected)
-            EquipmentSlot("Chest", "CHEST", chest, selectedSlot, Modifier.weight(1f), onSlotSelected)
-            EquipmentSlot(
-                slotName = "Off-hand",
-                slotId = "OFF_WEAPON",
-                item = if (mainHandWeapon?.identifier?.contains("_2H_") == true) {
-                    EquipmentGridItem(mainHandWeapon.name, mainHandWeapon.icon)
-                } else {
-                    offWeapon
-                },
-                selectedSlot = selectedSlot,
-                modifier = Modifier.weight(1f),
-                onSlotSelected = if (mainHandWeapon?.identifier?.contains("_2H_") == true) {
-                    null
-                } else {
-                    onSlotSelected
-                },
-                iconAlpha = if (mainHandWeapon?.identifier?.contains("_2H_") == true) 0.75f else 1f
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Spacer(modifier = Modifier.weight(1f))
-            EquipmentSlot("Boots", "BOOTS", boots, selectedSlot, Modifier.weight(1f), onSlotSelected)
-            EquipmentSlot("Mount", "MOUNT", mount, selectedSlot, Modifier.weight(1f), onSlotSelected)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(GridSpacing)
+            ) {
+                EquipmentSlot("Bag", "BAG", bag, selectedSlot, Modifier.weight(1f), onSlotSelected)
+                EquipmentSlot("Head", "HELMET", helmet, selectedSlot, Modifier.weight(1f), onSlotSelected)
+                EquipmentSlot("Cape", "CAPE", cape, selectedSlot, Modifier.weight(1f), onSlotSelected)
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(GridSpacing)
+            ) {
+                EquipmentSlot("Main hand", "WEAPON", weapon, selectedSlot, Modifier.weight(1f), onSlotSelected)
+                EquipmentSlot("Chest", "CHEST", chest, selectedSlot, Modifier.weight(1f), onSlotSelected)
+                EquipmentSlot(
+                    slotName = "Off-hand",
+                    slotId = "OFF_WEAPON",
+                    item = if (isTwoHanded && mainHandWeapon != null) {
+                        EquipmentGridItem(mainHandWeapon.name, mainHandWeapon.icon)
+                    } else {
+                        offWeapon
+                    },
+                    selectedSlot = selectedSlot,
+                    modifier = Modifier.weight(1f),
+                    onSlotSelected = if (isTwoHanded) null else onSlotSelected,
+                    iconAlpha = if (isTwoHanded) 0.75f else 1f
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(GridSpacing)
+            ) {
+                Spacer(modifier = Modifier.weight(1f))
+                EquipmentSlot("Boots", "BOOTS", boots, selectedSlot, Modifier.weight(1f), onSlotSelected)
+                EquipmentSlot("Mount", "MOUNT", mount, selectedSlot, Modifier.weight(1f), onSlotSelected)
+            }
         }
     }
 }
@@ -140,7 +154,8 @@ private fun EquipmentSlot(
                     text = item.name,
                     style = MaterialTheme.typography.bodySmall,
                     textAlign = TextAlign.Center,
-                    maxLines = 2
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
