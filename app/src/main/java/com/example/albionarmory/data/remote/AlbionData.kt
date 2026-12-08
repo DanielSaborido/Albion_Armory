@@ -32,7 +32,6 @@ data class ItemStatsData(
     val stats: List<QualityStats>
 )
 
-// The old nested weapon/armor/accessory field was never read, so it is removed.
 data class QualityStats(
     val id: Int,
     val quality: String,
