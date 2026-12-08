@@ -27,10 +27,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.albionarmory.data.local.entity.BuildEntity
+import com.example.albionarmory.data.remote.ItemData
 import com.example.albionarmory.data.repository.BuildRepository
 import com.example.albionarmory.ui.components.EquipSlot
 import com.example.albionarmory.ui.components.EquipmentGrid
 import com.example.albionarmory.ui.components.EquipmentGridItem
+import com.example.albionarmory.ui.components.Load
 import com.example.albionarmory.ui.components.SlotSelectionContent
 import kotlinx.coroutines.launch
 
@@ -57,15 +59,14 @@ fun UpdateScreen(
     LaunchedEffect(build.id) {
         viewModel.loadSavedBuild(build.id)
     }
-
-    var updatedBuild by remember(build.id) {
-        mutableStateOf(build)
+    var updatedBuild = remember(build, state.slots, state.savedBuild) {
+        build.applyState(state)
     }
     var selectedSlot by rememberSaveable {
         mutableStateOf<BuildEquipmentSlot?>(null)
     }
-    var isSaving by remember { mutableStateOf(false) }
-    var saveError by remember { mutableStateOf<String?>(null) }
+    var isSaving by rememberSaveable { mutableStateOf(false) }
+    var saveError by rememberSaveable { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(
@@ -390,4 +391,50 @@ private fun UpdateEquipmentPicker(
             )
         }
     }
+}
+
+private fun BuildEntity.applyState(state: BuildUiState): BuildEntity {
+    val loaded = state.savedBuild is Load.Success
+
+    fun <T> field(item: ItemData?, old: T?, get: (ItemData) -> T): T? = when {
+        item != null -> get(item)
+        loaded -> null
+        else -> old
+    }
+
+    val main = state[EquipSlot.MAIN_HAND].item
+    val off = state[EquipSlot.OFF_HAND].item
+    val helmet = state[EquipSlot.HELMET].item
+    val chest = state[EquipSlot.CHEST].item
+    val boots = state[EquipSlot.BOOTS].item
+    val cape = state[EquipSlot.CAPE].item
+    val bag = state[EquipSlot.BAG].item
+    val mount = state[EquipSlot.MOUNT].item
+
+    return copy(
+        firstHand = field(main, firstHand) { it.name },
+        firstHandId = field(main, firstHandId) { it.id },
+        firstHandIcon = field(main, firstHandIcon) { it.icon },
+        secondHand = field(off, secondHand) { it.name },
+        secondHandId = field(off, secondHandId) { it.id },
+        secondHandIcon = field(off, secondHandIcon) { it.icon },
+        head = field(helmet, head) { it.name },
+        headId = field(helmet, headId) { it.id },
+        headIcon = field(helmet, headIcon) { it.icon },
+        chest = field(chest, this.chest) { it.name },
+        chestId = field(chest, chestId) { it.id },
+        chestIcon = field(chest, chestIcon) { it.icon },
+        boots = field(boots, this.boots) { it.name },
+        bootsId = field(boots, bootsId) { it.id },
+        bootsIcon = field(boots, bootsIcon) { it.icon },
+        cape = field(cape, this.cape) { it.name },
+        capeId = field(cape, capeId) { it.id },
+        capeIcon = field(cape, capeIcon) { it.icon },
+        bag = field(bag, this.bag) { it.name },
+        bagId = field(bag, bagId) { it.id },
+        bagIcon = field(bag, bagIcon) { it.icon },
+        mount = field(mount, this.mount) { it.name },
+        mountId = field(mount, mountId) { it.id },
+        mountIcon = field(mount, mountIcon) { it.icon }
+    )
 }
